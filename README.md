@@ -1,26 +1,80 @@
 # CineStream
 
-Catálogo de filmes disponíveis agora em streaming por assinatura no Brasil, usando a API do TMDB.
-Feito com HTML, CSS e JavaScript puro — sem frameworks e sem etapa de build.
+Catálogo de **filmes e séries disponíveis agora em streaming por assinatura no Brasil**, com dados do TMDB.
+Cada pessoa entra com a própria conta e guarda seus favoritos.
 
-## Como rodar
+Feito com HTML, CSS e JavaScript puro (sem frameworks, sem etapa de build). Contas, favoritos e o
+acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitHub Pages.
 
-1. Crie uma conta em https://www.themoviedb.org e vá em **Configurações → API**.
-   Copie a **Chave da API** (API Key v3).
-2. Copie `js/config.example.js` para `js/config.js` e cole sua chave no lugar de `COLE_SUA_CHAVE_AQUI`.
-   O arquivo `js/config.js` está no `.gitignore` e não vai para o Git.
-3. No VS Code, instale a extensão **Live Server**, clique com o botão direito em `index.html`
-   e escolha **Open with Live Server**. (Abrir o arquivo com dois cliques não funciona, porque
-   o navegador bloqueia `import`/`export` em arquivos locais.)
+**Site publicado:** _(preenchido depois da publicação)_
+
+## Como as peças se encaixam
+
+- **Site** (`*.html`, `css/`, `js/`): roda no navegador. Não conhece a chave do TMDB.
+- **Supabase Auth**: contas com e-mail e senha.
+- **Tabela `favoritos`** (`supabase/esquema.sql`): os favoritos de cada pessoa. As regras do banco (RLS)
+  só deixam cada um ver e mexer nos próprios.
+- **Função `tmdb`** (`supabase/functions/tmdb/`): o intermediário. Confere o login, guarda a chave do TMDB
+  e só repassa os pedidos que o app usa.
+
+## Configurar o Supabase (uma vez)
+
+1. Em https://supabase.com, clique em **New project**. Dê um nome (ex.: `cinestream`), crie uma senha
+   para o banco (guarde-a) e escolha a região **South America (São Paulo)**. Espere o projeto ficar pronto.
+2. **Banco:** no menu da esquerda, **SQL Editor** → **New query**. Cole todo o conteúdo de
+   `supabase/esquema.sql` e clique em **Run**. Deve aparecer "Success".
+3. **Login sem confirmação por e-mail:** **Authentication** → **Sign In / Providers** → **Email** →
+   desligue **Confirm email** → **Save**.
+4. **Chave do TMDB (secret):** **Edge Functions** → **Secrets** → **Add new secret**.
+   Nome: `TMDB_API_KEY`. Valor: a sua *Chave da API* do TMDB (themoviedb.org → Configurações → API).
+5. **Intermediário:** **Edge Functions** → **Deploy a new function** → **Via Editor**.
+   - Nome da função: `tmdb`.
+   - Apague o código de exemplo e cole o conteúdo de `supabase/functions/tmdb/index.ts`.
+   - Adicione um segundo arquivo chamado `caminhos.ts` e cole o conteúdo de
+     `supabase/functions/tmdb/caminhos.ts`.
+   - Clique em **Deploy function**.
+   - Depois, nos detalhes da função (**Details** / **Settings**), **desligue "Verify JWT"** (ou
+     "Enforce JWT verification") e salve. A própria função confere o login.
+6. **Chaves para o site:** **Project Settings** → **API Keys**. Copie:
+   - a **Project URL** (ex.: `https://abcdefgh.supabase.co`). Também aparece em **Project Settings → Data API**;
+   - a chave pública: **Publishable key** (`sb_publishable_...`) ou, em projetos antigos, **anon public**.
+
+   Cole as duas em `js/supabase-config.js`. **Nunca** use a chave `secret` / `service_role` no site.
+
+### Fechar o cadastro, se precisar
+
+Qualquer pessoa pode criar conta. Se aparecer abuso (contas falsas gastando a cota do TMDB):
+**Authentication** → **Sign In / Providers** → desligue **Allow new users to sign up**.
+Quem já tem conta continua entrando.
+
+## Publicar no GitHub Pages
+
+1. Em https://github.com, clique em **New repository**. Nome: `cinestream`. Visibilidade **Public**
+   (o Pages gratuito exige). **Não** marque "Add a README".
+2. No terminal, dentro da pasta do projeto:
+   ```
+   git remote add origin https://github.com/SEU-USUARIO/cinestream.git
+   git push -u origin main
+   ```
+   O Git abre o navegador para você autorizar.
+3. No repositório: **Settings** → **Pages** → **Source: Deploy from a branch** → Branch **main**,
+   pasta **/ (root)** → **Save**. Em um ou dois minutos o site fica em
+   `https://SEU-USUARIO.github.io/cinestream/`.
+
+## Rodar no seu computador
+
+Com o Supabase configurado, abra `index.html` no VS Code e escolha **Open with Live Server**
+(`http://127.0.0.1:5500`). Você vai cair na tela de login.
 
 ## Testes
 
-As funções que não dependem da página (montar URLs, ler filtros da URL, formatar textos)
-têm testes automáticos, usando o test runner que já vem com o Node:
+As regras que não dependem da página nem do Supabase têm testes automáticos:
 
 ```
 npm test
 ```
+
+(usa só o Node, nada para instalar).
 
 ## Créditos
 
