@@ -68,6 +68,12 @@ export function veioDoApp(referrer, origem) {
   return referrer.startsWith(origem + '/');
 }
 
+// O "← Voltar" só usa history.back() se houver para onde voltar (aba nova
+// aberta com Ctrl+clique não tem histórico) E se a página anterior for nossa.
+export function deveVoltarNoHistorico(tamanhoHistorico, referrer, origem) {
+  return tamanhoHistorico > 1 && veioDoApp(referrer, origem);
+}
+
 // Erros de chave não se resolvem clicando em "Tentar novamente".
 export function erroDeChave(erro) {
   return erro?.codigo === 'sem-chave' || erro?.codigo === 'chave-invalida';

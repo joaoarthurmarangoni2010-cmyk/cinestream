@@ -1,7 +1,7 @@
 // Lógica da página de detalhes (filme.html?id=123).
 import { detalhesFilme } from './api.js';
 import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from './formatar.js';
-import { criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, veioDoApp } from './ui.js';
+import { criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, deveVoltarNoHistorico } from './ui.js';
 
 const alvo = document.getElementById('detalhes');
 document.body.append(criarRodape());
@@ -21,7 +21,7 @@ function criarVoltar() {
   const link = el('a', 'voltar', '← Voltar');
   link.href = 'index.html';
   link.addEventListener('click', (evento) => {
-    if (veioDoApp(document.referrer, location.origin)) {
+    if (deveVoltarNoHistorico(history.length, document.referrer, location.origin)) {
       evento.preventDefault();
       history.back();
     }

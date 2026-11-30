@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ErroTMDB } from '../js/api.js';
-import { mensagemDeErro, veioDoApp } from '../js/ui.js';
+import { mensagemDeErro, veioDoApp, deveVoltarNoHistorico } from '../js/ui.js';
 
 const TEXTO_CHAVE = 'Chave da API não configurada ou inválida. Copie js/config.example.js para js/config.js e cole sua chave do TMDB.';
 
@@ -23,4 +23,12 @@ test('veioDoApp só aceita páginas do próprio site', () => {
   assert.equal(veioDoApp('https://google.com/', 'http://127.0.0.1:5500'), false);
   assert.equal(veioDoApp('', 'http://127.0.0.1:5500'), false);
   assert.equal(veioDoApp('http://127.0.0.1:55001/x', 'http://127.0.0.1:5500'), false);
+});
+
+test('deveVoltarNoHistorico exige histórico e origem no app', () => {
+  const app = 'http://127.0.0.1:5500';
+  assert.equal(deveVoltarNoHistorico(2, app + '/index.html', app), true);
+  // aba nova aberta a partir da lista (Ctrl+clique): veio do app, mas não há para onde voltar
+  assert.equal(deveVoltarNoHistorico(1, app + '/index.html', app), false);
+  assert.equal(deveVoltarNoHistorico(3, 'https://google.com/', app), false);
 });
