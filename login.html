@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar – CineStream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pagina-login">
+  <main class="caixa-login">
+    <h1 class="marca">CineStream</h1>
+
+    <div class="abas-login" role="tablist">
+      <button type="button" role="tab" id="aba-entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="aba-criar" aria-selected="false">Criar conta</button>
+    </div>
+
+    <form id="form-login" novalidate>
+      <label class="campo">
+        <span>E-mail</span>
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label class="campo">
+        <span>Senha</span>
+        <input type="password" name="senha" autocomplete="current-password" minlength="8" required>
+      </label>
+      <button type="submit" id="botao-enviar" class="botao-principal">Entrar</button>
+      <p id="erro-login" class="erro-login" role="alert" hidden></p>
+    </form>
+
+    <!-- Aparece depois de entrar, se este navegador tiver favoritos antigos. -->
+    <section id="migracao" class="migracao" hidden>
+      <p id="texto-migracao"></p>
+      <button type="button" id="importar" class="botao-principal">Importar</button>
+      <button type="button" id="agora-nao">Agora não</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

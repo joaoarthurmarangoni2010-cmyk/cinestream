@@ -64,6 +64,51 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .busca { flex: 0 1 320px; }
 .busca input { width: 100%; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
 
+/* ===== Conta no cabeçalho ===== */
+.conta-cabecalho { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.conta-cabecalho .usuario {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.conta-cabecalho .sair { padding: 0.25rem 0.6rem; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
+
+/* ===== Tela de login ===== */
+.pagina-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: radial-gradient(circle at top, rgba(123, 47, 247, 0.35), transparent 60%), var(--fundo);
+}
+.caixa-login {
+  width: min(380px, 100%);
+  padding: 2rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--fundo-claro);
+}
+.caixa-login .marca {
+  display: block;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  background: var(--gradiente);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.abas-login { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1.25rem; border-bottom: 1px solid var(--borda); }
+.abas-login button { border: 0; border-radius: 0; background: transparent; padding: 0.6rem; color: var(--texto-fraco); }
+.abas-login button[aria-selected="true"] { color: var(--texto); box-shadow: inset 0 -3px 0 var(--roxo); }
+.caixa-login input { width: 100%; }
+.botao-principal { width: 100%; background: var(--gradiente); border: 0; font-weight: 600; padding: 0.7rem; }
+.erro-login { color: #ff8fb8; margin: 1rem 0 0; font-size: 0.9rem; }
+.erro-login[hidden], .migracao[hidden] { display: none; }
+.migracao { margin-top: 1.25rem; display: grid; gap: 0.5rem; }
+.migracao p { margin: 0 0 0.5rem; }
+
 /* ===== Layout: filtros + grade ===== */
 .conteudo {
   display: grid;

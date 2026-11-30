@@ -8,6 +8,7 @@ import {
   criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, deveVoltarNoHistorico,
   criarBotaoFavorito, atualizarCoracoes,
 } from './ui.js';
+import { iniciarPagina } from './pagina.js';
 
 const NAO_ENCONTRADO = { filme: 'Filme não encontrado.', serie: 'Série não encontrada.' };
 
@@ -112,7 +113,8 @@ function mostrarTitulo(alvo, titulo) {
   alvo.replaceChildren(criarVoltar(titulo.tipo), topo);
 }
 
-export function iniciarDetalhes(tipo) {
+export async function iniciarDetalhes(tipo) {
+  await iniciarPagina(); // sem login, vai para login.html e para aqui
   const alvo = document.getElementById('detalhes');
   document.body.append(criarRodape());
 

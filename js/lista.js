@@ -10,6 +10,7 @@ import { urlImagem, semRepetidos } from './formatar.js';
 import {
   criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes,
 } from './ui.js';
+import { iniciarPagina } from './pagina.js';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros-dinamicos'); // serviços, gênero, ordem
@@ -329,6 +330,7 @@ async function carregarMais() {
 botaoMais.addEventListener('click', carregarMais);
 
 // ===== Início =====
+await iniciarPagina(); // sem login, vai para login.html e para aqui
 sincronizarControles();
 carregarLista();
 

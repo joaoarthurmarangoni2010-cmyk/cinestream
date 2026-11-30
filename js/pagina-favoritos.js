@@ -6,6 +6,7 @@ import { provedoresTitulo } from './api.js';
 import { lerFavoritos, situacaoStreaming, emParalelo, favoritosDisponiveis } from './favoritos.js';
 import { urlImagem } from './formatar.js';
 import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao } from './ui.js';
+import { iniciarPagina } from './pagina.js';
 
 const grade = document.getElementById('grade');
 const titulo = document.getElementById('titulo-favoritos');
@@ -117,4 +118,5 @@ window.addEventListener('pageshow', (evento) => {
   if (evento.persisted) montarPagina();
 });
 
+await iniciarPagina(); // sem login, vai para login.html e para aqui
 montarPagina();
