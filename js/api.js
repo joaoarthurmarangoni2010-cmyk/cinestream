@@ -68,12 +68,25 @@ export function buscarFilmes(texto, pagina = 1) {
   return buscarTMDB('/search/movie', { query: texto, page: pagina });
 }
 
+// Serviços que aparecem na lista do TMDB mas não são streaming por assinatura:
+// lojas de aluguel/compra (Apple TV Store, Amazon Video) e o JustWatch TV (grátis).
+// Como a lista de filmes só mostra assinatura, marcar um deles não traria nada.
+const FORA_DO_FILTRO = [2, 10, 2791];
+
+// Escolhe os 10 serviços mais relevantes NO BRASIL. Usamos display_priorities.BR
+// (prioridade no país) e não display_priority (prioridade no mundo todo).
+export function escolherProvedores(provedores) {
+  const prioridadeBR = (p) => p.display_priorities?.BR ?? Infinity;
+  return provedores
+    .filter((p) => !FORA_DO_FILTRO.includes(p.provider_id))
+    .sort((a, b) => prioridadeBR(a) - prioridadeBR(b))
+    .slice(0, 10);
+}
+
 // Serviços de streaming no Brasil, os mais relevantes primeiro (máximo 10).
 export async function listarProvedores() {
   const dados = await buscarTMDB('/watch/providers/movie', { watch_region: 'BR' });
-  return dados.results
-    .sort((a, b) => (a.display_priority ?? 999) - (b.display_priority ?? 999))
-    .slice(0, 10);
+  return escolherProvedores(dados.results);
 }
 
 // Tudo sobre um filme, já com o "onde assistir" na mesma chamada.

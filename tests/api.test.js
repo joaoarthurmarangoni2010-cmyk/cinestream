@@ -1,6 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarUrl, carregarChave } from '../js/api.js';
+import { montarUrl, carregarChave, escolherProvedores } from '../js/api.js';
+
+const prov = (id, br, mundial = 0) => ({ provider_id: id, display_priority: mundial, display_priorities: { BR: br } });
+
+test('escolherProvedores ordena pela prioridade do Brasil, não a mundial', () => {
+  const lista = [prov(337, 5, 1), prov(8, 0, 9), prov(1899, 10, 2)];
+  assert.deepStrictEqual(escolherProvedores(lista).map((p) => p.provider_id), [8, 337, 1899]);
+});
+
+test('escolherProvedores tira lojas de aluguel/compra e o JustWatch TV', () => {
+  const lista = [prov(8, 0), prov(2, 1), prov(10, 2), prov(2791, 3), prov(307, 4)];
+  assert.deepStrictEqual(escolherProvedores(lista).map((p) => p.provider_id), [8, 307]);
+});
+
+test('escolherProvedores limita a 10 e põe quem não tem prioridade BR no fim', () => {
+  const lista = Array.from({ length: 12 }, (_, i) => prov(100 + i, 11 - i));
+  lista.push({ provider_id: 999, display_priority: 0 });
+  const ids = escolherProvedores(lista).map((p) => p.provider_id);
+  assert.deepStrictEqual(ids.length, 10);
+  assert.deepStrictEqual(ids[0], 111);
+  assert.ok(!ids.includes(999));
+});
 
 test('montarUrl junta base, chave e idioma', () => {
   const url = new URL(montarUrl('/discover/movie', { page: 2 }, 'K'));
