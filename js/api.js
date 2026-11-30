@@ -1,0 +1,63 @@
+// Tudo que conversa com a API do TMDB fica neste arquivo.
+// Nada aqui mexe na página (document/window), por isso dá para testar no Node.
+
+const BASE = 'https://api.themoviedb.org/3';
+const CHAVE_MODELO = 'COLE_SUA_CHAVE_AQUI';
+
+// Erro com um "codigo" para a página decidir qual mensagem mostrar.
+export class ErroTMDB extends Error {
+  constructor(codigo, mensagem = codigo) {
+    super(mensagem);
+    this.name = 'ErroTMDB';
+    this.codigo = codigo; // 'sem-chave' | 'chave-invalida' | 'rede' | 'api'
+  }
+}
+
+// Monta a URL completa de uma chamada. Parâmetros vazios são ignorados,
+// assim quem chama pode passar filtros opcionais sem se preocupar.
+export function montarUrl(caminho, parametros, apiKey) {
+  const busca = new URLSearchParams({ api_key: apiKey, language: 'pt-BR' });
+  for (const [nome, valor] of Object.entries(parametros)) {
+    if (valor === undefined || valor === null || valor === '') continue;
+    busca.set(nome, valor);
+  }
+  return `${BASE}${caminho}?${busca}`;
+}
+
+let chaveEmCache = null;
+
+// Carrega a chave de js/config.js. Usamos import() dinâmico (e não um import
+// no topo do arquivo) porque, se o arquivo não existir, um import normal
+// quebraria a página inteira — assim conseguimos mostrar uma mensagem útil.
+export async function carregarChave(importar = () => import('./config.js')) {
+  if (chaveEmCache) return chaveEmCache;
+  let modulo;
+  try {
+    modulo = await importar();
+  } catch {
+    throw new ErroTMDB('sem-chave');
+  }
+  const chave = modulo.API_KEY;
+  if (!chave || chave === CHAVE_MODELO) throw new ErroTMDB('sem-chave');
+  chaveEmCache = chave; // só guardamos chaves que parecem válidas
+  return chave;
+}
+
+// Faz a chamada e transforma qualquer problema num ErroTMDB.
+export async function buscarTMDB(caminho, parametros = {}) {
+  const url = montarUrl(caminho, parametros, await carregarChave());
+  let resposta;
+  try {
+    resposta = await fetch(url);
+  } catch {
+    throw new ErroTMDB('rede');
+  }
+  if (resposta.status === 401) throw new ErroTMDB('chave-invalida');
+  if (!resposta.ok) throw new ErroTMDB('api', `TMDB respondeu ${resposta.status}`);
+  return resposta.json();
+}
+
+// Lista de filmes com filtros (endpoint "discover").
+export function listarFilmes(parametros, pagina = 1) {
+  return buscarTMDB('/discover/movie', { ...parametros, page: pagina });
+}
