@@ -46,8 +46,8 @@ Concentra **tudo o que muda entre filme e série**, para o resto do código só 
 
 ```
 TIPOS = {
-  filme: { caminho: 'movie', pagina: 'filme.html', rotulo: 'Filme', plural: 'filmes', campoData: 'primary_release_date' },
-  serie: { caminho: 'tv',    pagina: 'serie.html', rotulo: 'Série', plural: 'séries', campoData: 'first_air_date' },
+  filme: { caminho: 'movie', pagina: 'filme.html', rotulo: 'Filme', campoData: 'primary_release_date' },
+  serie: { caminho: 'tv',    pagina: 'serie.html', rotulo: 'Série', campoData: 'first_air_date' },
 }
 ```
 

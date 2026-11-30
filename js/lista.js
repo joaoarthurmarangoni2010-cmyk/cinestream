@@ -57,12 +57,16 @@ function irPara(estado, { novaEntrada }) {
 const cacheFiltros = {};
 
 // Monta serviços, gênero e ordem para o tipo dado. Quem marca os controles
-// de acordo com a URL é sincronizarControles().
+// de acordo com a URL é sincronizarControles(). Devolve false se, enquanto
+// esperava a API, a pessoa já trocou de tipo (aí não mexe em nada).
 async function montarFiltros(tipo) {
   if (!cacheFiltros[tipo]) {
     const [provedores, generos] = await Promise.all([listarProvedores(tipo), listarGeneros(tipo)]);
     cacheFiltros[tipo] = { provedores, generos };
   }
+  // Resposta atrasada de um tipo que não está mais escolhido: ignora.
+  // (Sem isso, os serviços de séries poderiam "limpar" a URL de filmes.)
+  if (lerEstado(location.search).tipo !== tipo) return false;
   const { provedores, generos } = cacheFiltros[tipo];
 
   // Serviços: um checkbox para cada.
@@ -120,6 +124,7 @@ async function montarFiltros(tipo) {
     carregarLista();
   }
   sincronizarControles();
+  return true;
 }
 
 // Qualquer mudança nos filtros aplica na hora (sem botão "Aplicar").
@@ -256,18 +261,22 @@ async function garantirFiltros() {
   const tipo = lerEstado(location.search).tipo;
   if (tipoMontado === tipo || montandoFiltros) return;
   montandoFiltros = true;
-  let deuCerto = false;
+  // Tira da tela os filtros do outro tipo enquanto os novos não chegam:
+  // um gênero de filme não pode ser escolhido numa lista de séries.
+  if (tipoMontado !== null) {
+    filtros.replaceChildren();
+    tipoMontado = null;
+  }
   try {
-    await montarFiltros(tipo);
-    tipoMontado = tipo;
-    deuCerto = true;
+    if (await montarFiltros(tipo)) tipoMontado = tipo;
   } catch (erro) {
-    console.error(erro);
+    console.error(erro); // a coluna fica vazia; tentamos de novo no próximo carregamento
   } finally {
     montandoFiltros = false;
   }
   // Se a pessoa trocou de tipo enquanto montávamos, monta o tipo novo.
-  if (deuCerto && lerEstado(location.search).tipo !== tipoMontado) garantirFiltros();
+  // (Só quando o tipo mudou: assim uma falha repetida não vira um laço infinito.)
+  if (lerEstado(location.search).tipo !== tipo) garantirFiltros();
 }
 
 // Carrega a página 1 do zero (ao abrir a página, mudar filtro ou buscar).

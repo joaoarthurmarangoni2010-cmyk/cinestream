@@ -22,9 +22,9 @@ function el(tag, classe, texto) {
 // "← Voltar": volta no histórico (mantendo os filtros da lista).
 // Se a pessoa não veio de uma página do CineStream (link direto, outro site),
 // o link segue normalmente para a lista.
-function criarVoltar() {
+function criarVoltar(tipo) {
   const link = el('a', 'voltar', '← Voltar');
-  link.href = 'index.html';
+  link.href = tipo === 'serie' ? 'index.html?tipo=serie' : 'index.html'; // volta para a lista do mesmo tipo
   link.addEventListener('click', (evento) => {
     if (deveVoltarNoHistorico(history.length, document.referrer, location.origin)) {
       evento.preventDefault();
@@ -109,7 +109,7 @@ function mostrarTitulo(alvo, titulo) {
     criarOndeAssistir(titulo['watch/providers']?.results?.BR),
   );
   topo.append(capa, info);
-  alvo.replaceChildren(criarVoltar(), topo);
+  alvo.replaceChildren(criarVoltar(titulo.tipo), topo);
 }
 
 export function iniciarDetalhes(tipo) {
