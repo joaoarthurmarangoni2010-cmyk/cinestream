@@ -61,3 +61,17 @@ export async function buscarTMDB(caminho, parametros = {}) {
 export function listarFilmes(parametros, pagina = 1) {
   return buscarTMDB('/discover/movie', { ...parametros, page: pagina });
 }
+
+// Serviços de streaming no Brasil, os mais relevantes primeiro (máximo 10).
+export async function listarProvedores() {
+  const dados = await buscarTMDB('/watch/providers/movie', { watch_region: 'BR' });
+  return dados.results
+    .sort((a, b) => (a.display_priority ?? 999) - (b.display_priority ?? 999))
+    .slice(0, 10);
+}
+
+// Gêneros de filme, com nomes em português.
+export async function listarGeneros() {
+  const dados = await buscarTMDB('/genre/movie/list');
+  return dados.genres;
+}
