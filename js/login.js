@@ -1,5 +1,5 @@
 // Tela de login (login.html): entrar ou criar conta.
-import { entrar, criarConta, usuarioAtual } from './conta.js';
+import { entrar, criarConta, usuarioAtual, mensagemDeConta } from './conta.js';
 import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js';
 import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js';
 import { importarFavoritos } from './favoritos-conta.js';
@@ -81,9 +81,10 @@ form.addEventListener('submit', async (evento) => {
     await aposEntrar();
   } catch (erro) {
     console.error(erro);
-    mostrarErro(erro.message === 'confirmacao-de-email-ligada'
-      ? 'Conta criada, mas o Supabase está pedindo confirmação por e-mail (desligue "Confirm email" no painel).'
-      : traduzirErroLogin(erro));
+    if (erro.name === 'ErroConta') mostrarErro(mensagemDeConta(erro));
+    else if (erro.message === 'confirmacao-de-email-ligada') {
+      mostrarErro('Conta criada, mas o Supabase está pedindo confirmação por e-mail (desligue "Confirm email" no painel).');
+    } else mostrarErro(traduzirErroLogin(erro));
   } finally {
     botaoEnviar.disabled = false;
   }
@@ -97,6 +98,12 @@ if (!armazenamentoFunciona(armazenamento)) {
   // Sem armazenamento, o login "some" na página seguinte. Melhor avisar já.
   mostrarErro('Seu navegador está bloqueando o armazenamento deste site; não é possível manter você conectado.');
   botaoEnviar.disabled = true;
-} else if (await usuarioAtual()) {
-  location.replace(destino); // já está logado
+} else {
+  try {
+    if (await usuarioAtual()) location.replace(destino); // já está logado
+  } catch (erro) {
+    console.error(erro);
+    mostrarErro(mensagemDeConta(erro));
+    botaoEnviar.disabled = true;
+  }
 }

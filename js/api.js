@@ -5,7 +5,7 @@
 
 import { TIPOS, normalizar } from './tipos.js';
 import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js';
-import { tokenDeAcesso, irParaLogin } from './conta.js';
+import { tokenDeAcesso, loginInvalido } from './conta.js';
 
 // Erro com um "codigo" para a página decidir qual mensagem mostrar.
 export class ErroTMDB extends Error {
@@ -29,9 +29,10 @@ export function montarUrl(caminho, parametros, base = SUPABASE_URL) {
   return `${base}/functions/v1/tmdb?${busca}`;
 }
 
-// Sem login (ou login vencido): vai para a tela de entrar.
+// Sem login (ou login que o servidor não aceita mais): apaga o login guardado
+// e vai para a tela de entrar.
 function semSessao() {
-  irParaLogin();
+  loginInvalido();
   return new ErroTMDB('sem-sessao');
 }
 

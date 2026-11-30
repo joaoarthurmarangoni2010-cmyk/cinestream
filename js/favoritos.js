@@ -59,6 +59,12 @@ export function chaveFavorito(tipo, id) {
   return `${tipoValido(tipo)}:${id}`;
 }
 
+// O banco recusou porque o login venceu ou não vale mais? (Códigos do Postgres/
+// PostgREST: 42501 = sem permissão; PGRST301/PGRST303 = token inválido ou vencido.)
+export function erroDeAutorizacao(erro) {
+  return ['42501', 'PGRST301', 'PGRST303'].includes(erro?.code);
+}
+
 // Item do app → linha da tabela "favoritos" (user_id e data o banco preenche).
 export function paraLinhaDoBanco(item) {
   return {

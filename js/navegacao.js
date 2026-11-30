@@ -24,6 +24,11 @@ export function armazenamentoFunciona(armazenamento) {
   }
 }
 
+// js/supabase-config.js já foi preenchido? (Os valores de exemplo começam com "COLE_".)
+export function configuracaoPreenchida(url, chave) {
+  return Boolean(url) && Boolean(chave) && !url.startsWith('COLE_') && !chave.startsWith('COLE_');
+}
+
 // Mensagens de erro do Supabase, em português.
 export function traduzirErroLogin(erro) {
   if (erro instanceof TypeError) return 'Não foi possível conectar. Verifique sua internet.';

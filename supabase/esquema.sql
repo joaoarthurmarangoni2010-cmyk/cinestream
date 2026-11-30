@@ -1,4 +1,5 @@
 -- Banco do CineStream. Cole tudo no SQL Editor do Supabase e clique em "Run".
+-- Pode rodar de novo sem problema.
 
 -- Um favorito = uma linha. Um mesmo filme/série só pode aparecer uma vez por pessoa.
 create table if not exists public.favoritos (
@@ -16,12 +17,15 @@ create table if not exists public.favoritos (
 -- RLS ("segurança por linha"): cada pessoa só enxerga e mexe nas próprias linhas.
 alter table public.favoritos enable row level security;
 
+drop policy if exists "ver os próprios favoritos" on public.favoritos;
 create policy "ver os próprios favoritos" on public.favoritos
   for select to authenticated using (user_id = auth.uid());
 
+drop policy if exists "adicionar os próprios favoritos" on public.favoritos;
 create policy "adicionar os próprios favoritos" on public.favoritos
   for insert to authenticated with check (user_id = auth.uid());
 
+drop policy if exists "remover os próprios favoritos" on public.favoritos;
 create policy "remover os próprios favoritos" on public.favoritos
   for delete to authenticated using (user_id = auth.uid());
 

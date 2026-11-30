@@ -22,7 +22,7 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
 1. Em https://supabase.com, clique em **New project**. Dê um nome (ex.: `cinestream`), crie uma senha
    para o banco (guarde-a) e escolha a região **South America (São Paulo)**. Espere o projeto ficar pronto.
 2. **Banco:** no menu da esquerda, **SQL Editor** → **New query**. Cole todo o conteúdo de
-   `supabase/esquema.sql` e clique em **Run**. Deve aparecer "Success".
+   `supabase/esquema.sql` e clique em **Run**. Deve aparecer "Success". (Pode rodar de novo sem problema.)
 3. **Login sem confirmação por e-mail:** **Authentication** → **Sign In / Providers** → **Email** →
    desligue **Confirm email** → **Save**.
 4. **Chave do TMDB (secret):** **Edge Functions** → **Secrets** → **Add new secret**.
@@ -35,11 +35,24 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
    - Clique em **Deploy function**.
    - Depois, nos detalhes da função (**Details** / **Settings**), **desligue "Verify JWT"** (ou
      "Enforce JWT verification") e salve. A própria função confere o login.
-6. **Chaves para o site:** **Project Settings** → **API Keys**. Copie:
-   - a **Project URL** (ex.: `https://abcdefgh.supabase.co`). Também aparece em **Project Settings → Data API**;
-   - a chave pública: **Publishable key** (`sb_publishable_...`) ou, em projetos antigos, **anon public**.
+6. **Chaves para o site:** copie dois valores:
+   - a **Project URL** (ex.: `https://abcdefgh.supabase.co`): botão **Connect** no topo do painel,
+     ou **Project Settings** → **Data API**;
+   - a chave pública: **Project Settings** → **API Keys** → **Publishable key** (`sb_publishable_...`)
+     ou, em projetos antigos, **anon public**.
 
-   Cole as duas em `js/supabase-config.js`. **Nunca** use a chave `secret` / `service_role` no site.
+   Cole as duas em `js/supabase-config.js` e **faça commit desse arquivo** (o site publicado precisa dele).
+   **Nunca** use a chave `secret` / `service_role` no site.
+
+### Se algo não funcionar
+
+- **Só aparece "Não foi possível conectar ao TMDB. Verifique sua internet"**, mesmo com internet:
+  quase sempre a função recusou o pedido antes de rodar. Confira se **Verify JWT** está desligado na
+  função `tmdb` e veja **Edge Functions** → `tmdb` → **Logs**.
+- **"Algo deu errado ao falar com o TMDB"** em tudo: confira o secret `TMDB_API_KEY` (nome e valor).
+- **Página parada com "O site ainda não foi configurado"**: `js/supabase-config.js` ainda tem `COLE_...`.
+- **O site parou depois de dias sem uso**: no plano gratuito o Supabase **pausa** projetos parados por
+  cerca de uma semana. Entre no painel e clique em **Restore project**.
 
 ### Fechar o cadastro, se precisar
 
@@ -51,8 +64,10 @@ Quem já tem conta continua entrando.
 
 1. Em https://github.com, clique em **New repository**. Nome: `cinestream`. Visibilidade **Public**
    (o Pages gratuito exige). **Não** marque "Add a README".
-2. No terminal, dentro da pasta do projeto:
+2. No terminal, dentro da pasta do projeto, confira que está na branch `main` com tudo commitado
+   (inclusive `js/supabase-config.js` preenchido) e envie:
    ```
+   git status
    git remote add origin https://github.com/SEU-USUARIO/cinestream.git
    git push -u origin main
    ```

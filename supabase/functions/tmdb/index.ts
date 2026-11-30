@@ -38,6 +38,12 @@ Deno.serve(async (req: Request) => {
     Deno.env.get('SUPABASE_ANON_KEY') ?? '',
   );
   const { data, error } = await supabase.auth.getUser(token);
+  // 401 só quando o LOGIN é o problema (token inválido, vencido, conta apagada).
+  // Outras falhas (ex.: o serviço de login fora do ar) viram 500 — assim o site
+  // não manda a pessoa para a tela de login por um problema que não é dela.
+  if (error && error.status !== 401 && error.status !== 403) {
+    return responderJson({ erro: 'não foi possível conferir o login' }, 500);
+  }
   if (error || !data.user) return responderJson({ erro: 'login necessário' }, 401);
 
   // 2. O que está pedindo?

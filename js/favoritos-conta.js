@@ -3,11 +3,19 @@
 // Para pintar os corações sem consultar o banco a cada cartão, guardamos em
 // memória um conjunto com "tipo:id" de todos os favoritos (o "cache").
 // Por segurança, o banco só deixa cada pessoa ver e mexer nas próprias linhas (RLS).
-import { obterCliente } from './conta.js';
-import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco } from './favoritos.js';
+import { obterCliente, loginInvalido } from './conta.js';
+import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco, erroDeAutorizacao } from './favoritos.js';
 
 let chaves = new Set();
 let carregados = false;
+
+// Se o banco recusou porque o login não vale mais, vai para a tela de login
+// (em vez de falhar calado). Depois relança o erro para quem chamou.
+function verificar(error) {
+  if (!error) return;
+  if (erroDeAutorizacao(error)) loginInvalido();
+  throw error;
+}
 
 // Busca todos os favoritos da pessoa, do mais novo para o mais velho.
 export async function carregarFavoritos() {
@@ -16,7 +24,7 @@ export async function carregarFavoritos() {
     .from('favoritos')
     .select('*')
     .order('adicionado_em', { ascending: false });
-  if (error) throw error;
+  verificar(error);
   const favoritos = data.map(daLinhaDoBanco);
   chaves = new Set(favoritos.map((f) => chaveFavorito(f.tipo, f.id)));
   carregados = true;
@@ -41,12 +49,12 @@ export async function alternarFavorito(item) {
 
   if (chaves.has(chave)) {
     const { error } = await supabase.from('favoritos').delete().match({ tipo: linha.tipo, tmdb_id: linha.tmdb_id });
-    if (error) throw error;
+    verificar(error);
     chaves.delete(chave);
     return false;
   }
   const { error } = await supabase.from('favoritos').insert(linha);
-  if (error) throw error;
+  verificar(error);
   chaves.add(chave);
   return true;
 }
@@ -58,5 +66,5 @@ export async function importarFavoritos(itens) {
   const { error } = await supabase
     .from('favoritos')
     .upsert(itens.map(paraLinhaDoBanco), { onConflict: 'user_id,tipo,tmdb_id', ignoreDuplicates: true });
-  if (error) throw error;
+  verificar(error);
 }

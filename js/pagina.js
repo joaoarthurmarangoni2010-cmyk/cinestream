@@ -1,10 +1,25 @@
 // Começo comum de todas as páginas do app (menos login.html):
 // exige login e coloca no cabeçalho o e-mail da pessoa e o botão "Sair".
-import { usuarioAtual, sair, irParaLogin } from './conta.js';
+import { usuarioAtual, sair, irParaLogin, mensagemDeConta } from './conta.js';
 import { carregarFavoritos } from './favoritos-conta.js';
 
+// Página parada com uma explicação (sem isso ela ficaria em branco).
+function pararComMensagem(texto) {
+  const aviso = document.createElement('p');
+  aviso.className = 'mensagem';
+  aviso.textContent = texto;
+  document.querySelector('main')?.replaceChildren(aviso);
+  return new Promise(() => {}); // nunca termina: nada mais deve rodar
+}
+
 export async function iniciarPagina() {
-  const usuario = await usuarioAtual();
+  let usuario;
+  try {
+    usuario = await usuarioAtual();
+  } catch (erro) {
+    console.error(erro);
+    return pararComMensagem(mensagemDeConta(erro));
+  }
   if (!usuario) {
     irParaLogin();
     // Nunca termina: a página está indo embora, nada mais deve rodar.
@@ -22,7 +37,11 @@ export async function iniciarPagina() {
     botao.textContent = 'Sair';
     botao.addEventListener('click', async () => {
       botao.disabled = true;
-      await sair();
+      try {
+        await sair();
+      } catch (erro) {
+        console.error(erro);
+      }
       location.replace('login.html');
     });
     espaco.replaceChildren(email, botao);

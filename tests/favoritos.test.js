@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHAVE, lerFavoritosLocais, marcarComoMigrado, paraLinhaDoBanco, daLinhaDoBanco, chaveFavorito,
+  CHAVE, lerFavoritosLocais, marcarComoMigrado, paraLinhaDoBanco, daLinhaDoBanco, chaveFavorito, erroDeAutorizacao,
   situacaoStreaming, emParalelo,
 } from '../js/favoritos.js';
 
@@ -90,3 +90,8 @@ test('emParalelo respeita o limite e a ordem', async () => {
   });
   assert.deepStrictEqual([r, maximo <= 3], [[60, 20, 40, 10, 30, 2, 16], true]);
 });
+
+test('erroDeAutorizacao reconhece login vencido ou sem permissão', () => assert.deepStrictEqual(
+  [{ code: '42501' }, { code: 'PGRST301' }, { code: 'PGRST303' }, { code: '23505' }, { message: 'Failed to fetch' }, null]
+    .map((e) => erroDeAutorizacao(e)),
+  [true, true, true, false, false, false]));
