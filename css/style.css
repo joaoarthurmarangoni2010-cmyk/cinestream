@@ -194,6 +194,30 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .linha-titulo { display: flex; align-items: flex-start; gap: 0.75rem; }
 .linha-titulo .coracao { flex-shrink: 0; margin-top: 0.2rem; background: var(--fundo-claro); border: 1px solid var(--borda); }
 
+/* ===== Página Meus favoritos ===== */
+.pagina-favoritos { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+.pagina-favoritos h1 { margin: 0 0 1.5rem; font-size: 1.6rem; }
+.aviso-favoritos {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--azul);
+  background: var(--fundo-claro);
+}
+.aviso-favoritos[hidden] { display: none; }
+.disponibilidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.6rem;
+  margin: 0 0.75rem 0.75rem;
+  font-size: 0.8rem;
+}
+.disponibilidade img { width: 22px; height: 22px; border-radius: 5px; }
+.disponibilidade.indisponivel { color: var(--texto-fraco); font-style: italic; }
+
 /* ===== Carregar mais ===== */
 .mais { text-align: center; margin-top: 2rem; }
 .mais button {
@@ -277,6 +301,7 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   .conteudo { grid-template-columns: 1fr; padding: 1rem; }
   #grade { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
   .detalhes { padding: 1rem; }
+  .pagina-favoritos { padding: 1rem; }
   .topo-filme { grid-template-columns: 1fr; padding: 1rem; }
   .topo-filme .poster { max-width: 200px; }
 }
