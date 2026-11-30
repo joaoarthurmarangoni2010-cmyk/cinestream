@@ -1,5 +1,5 @@
 // Lógica da página de detalhes (filme.html?id=123).
-import { detalhesFilme } from './api.js';
+import { detalhesTitulo } from './api.js';
 import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from './formatar.js';
 import {
   criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, deveVoltarNoHistorico,
@@ -107,7 +107,7 @@ async function carregarFilme() {
   }
   mostrarMensagem(alvo, 'Carregando...');
   try {
-    mostrarFilme(await detalhesFilme(id));
+    mostrarFilme(await detalhesTitulo('filme', id));
   } catch (erro) {
     console.error(erro);
     if (erro.status === 404) {

@@ -2,7 +2,7 @@
 // A página tem dois modos, decididos pela URL:
 //   - listagem: filmes em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
-import { listarFilmes, buscarFilmes, listarProvedores, listarGeneros } from './api.js';
+import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js';
 import { lerEstado, estadoParaQuery, parametrosDiscover, manterServicos } from './estado.js';
 import { urlImagem, semRepetidos } from './formatar.js';
 import {
@@ -38,7 +38,8 @@ function irPara(estado, { novaEntrada }) {
 // Monta a coluna de filtros (uma vez só). Quem marca os controles
 // de acordo com a URL é sincronizarControles().
 async function montarFiltros() {
-  const [provedores, generos] = await Promise.all([listarProvedores(), listarGeneros()]);
+  const tipo = lerEstado(location.search).tipo;
+  const [provedores, generos] = await Promise.all([listarProvedores(tipo), listarGeneros(tipo)]);
 
   const titulo = document.createElement('h2');
   titulo.textContent = 'Filtros';
@@ -191,8 +192,8 @@ let requisicaoAtual = 0;
 let idsMostrados = new Set();
 
 function buscarPagina(estado, pagina) {
-  if (estado.busca) return buscarFilmes(estado.busca, pagina);
-  return listarFilmes(parametrosDiscover(estado, hojeISO()), pagina);
+  if (estado.busca) return buscarTitulos(estado.tipo, estado.busca, pagina);
+  return listarTitulos(estado.tipo, parametrosDiscover(estado, hojeISO()), pagina);
 }
 
 function atualizarPaginacao(dados) {

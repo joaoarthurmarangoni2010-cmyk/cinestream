@@ -2,7 +2,7 @@
 // 1) Mostra na hora os cartões com os dados guardados no navegador.
 // 2) Depois pergunta ao TMDB, filme por filme (no máximo 5 de cada vez),
 //    se cada um ainda está em streaming, e preenche a linha embaixo do cartão.
-import { provedoresFilme } from './api.js';
+import { provedoresTitulo } from './api.js';
 import { lerFavoritos, situacaoStreaming, emParalelo, favoritosDisponiveis } from './favoritos.js';
 import { urlImagem } from './formatar.js';
 import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
@@ -87,7 +87,7 @@ async function montarPagina() {
   await emParalelo(favoritos, 5, async (favorito) => {
     const i = favoritos.indexOf(favorito);
     try {
-      const dadosBR = await provedoresFilme(favorito.id);
+      const dadosBR = await provedoresTitulo(favorito.tipo, favorito.id);
       if (minhaMontagem !== montagemAtual) return;
       mostrarSituacao(linhas[i], situacaoStreaming(dadosBR));
     } catch (erro) {

@@ -1,6 +1,8 @@
 // Tudo que conversa com a API do TMDB fica neste arquivo.
 // Nada aqui mexe na página (document/window), por isso dá para testar no Node.
 
+import { TIPOS, normalizar } from './tipos.js';
+
 const BASE = 'https://api.themoviedb.org/3';
 const CHAVE_MODELO = 'COLE_SUA_CHAVE_AQUI';
 
@@ -58,14 +60,25 @@ export async function buscarTMDB(caminho, parametros = {}) {
   return resposta.json();
 }
 
-// Lista de filmes com filtros (endpoint "discover").
-export function listarFilmes(parametros, pagina = 1) {
-  return buscarTMDB('/discover/movie', { ...parametros, page: pagina });
+// Todas as funções abaixo recebem o tipo ('filme' ou 'serie'). TIPOS[tipo].caminho
+// diz como o TMDB chama cada um ("movie" ou "tv"), e normalizar() deixa os
+// resultados de série com os mesmos nomes de campo dos de filme.
+
+// Converte todos os resultados de uma página.
+function normalizarPagina(dados, tipo) {
+  return { ...dados, results: dados.results.map((item) => normalizar(item, tipo)) };
+}
+
+// Lista com filtros (endpoint "discover").
+export async function listarTitulos(tipo, parametros, pagina = 1) {
+  const dados = await buscarTMDB(`/discover/${TIPOS[tipo].caminho}`, { ...parametros, page: pagina });
+  return normalizarPagina(dados, tipo);
 }
 
 // Busca por nome. Atenção: a busca do TMDB NÃO filtra por streaming.
-export function buscarFilmes(texto, pagina = 1) {
-  return buscarTMDB('/search/movie', { query: texto, page: pagina });
+export async function buscarTitulos(tipo, texto, pagina = 1) {
+  const dados = await buscarTMDB(`/search/${TIPOS[tipo].caminho}`, { query: texto, page: pagina });
+  return normalizarPagina(dados, tipo);
 }
 
 // Serviços que aparecem na lista do TMDB mas não são streaming por assinatura:
@@ -84,24 +97,25 @@ export function escolherProvedores(provedores) {
 }
 
 // Serviços de streaming no Brasil, os mais relevantes primeiro (máximo 10).
-export async function listarProvedores() {
-  const dados = await buscarTMDB('/watch/providers/movie', { watch_region: 'BR' });
+export async function listarProvedores(tipo) {
+  const dados = await buscarTMDB(`/watch/providers/${TIPOS[tipo].caminho}`, { watch_region: 'BR' });
   return escolherProvedores(dados.results);
 }
 
-// Tudo sobre um filme, já com o "onde assistir" na mesma chamada.
-export function detalhesFilme(id) {
-  return buscarTMDB(`/movie/${id}`, { append_to_response: 'watch/providers' });
+// Tudo sobre um filme ou série, já com o "onde assistir" na mesma chamada.
+export async function detalhesTitulo(tipo, id) {
+  const dados = await buscarTMDB(`/${TIPOS[tipo].caminho}/${id}`, { append_to_response: 'watch/providers' });
+  return normalizar(dados, tipo);
 }
 
-// Onde um filme está disponível no Brasil agora (ou undefined se em lugar nenhum).
-export async function provedoresFilme(id) {
-  const dados = await buscarTMDB(`/movie/${id}/watch/providers`);
+// Onde um título está disponível no Brasil agora (ou undefined se em lugar nenhum).
+export async function provedoresTitulo(tipo, id) {
+  const dados = await buscarTMDB(`/${TIPOS[tipo].caminho}/${id}/watch/providers`);
   return dados.results?.BR;
 }
 
-// Gêneros de filme, com nomes em português.
-export async function listarGeneros() {
-  const dados = await buscarTMDB('/genre/movie/list');
+// Gêneros (de filme ou de série — são listas diferentes), em português.
+export async function listarGeneros(tipo) {
+  const dados = await buscarTMDB(`/genre/${TIPOS[tipo].caminho}/list`);
   return dados.genres;
 }

@@ -3,8 +3,9 @@
 // para que um título com "<" ou ">" nunca vire HTML.
 import { urlImagem, formatarNota } from './formatar.js';
 import { ehFavorito, alternarFavorito, favoritosDisponiveis } from './favoritos.js';
+import { linkDetalhes, tipoValido } from './tipos.js';
 
-// Cartão de filme: um contêiner com o link (pôster, título, nota) e,
+// Cartão de filme ou série: um contêiner com o link (pôster, título, nota) e,
 // AO LADO do link (nunca dentro), o botão de favorito. Se o botão ficasse
 // dentro do <a>, clicar no coração abriria o filme.
 export function criarCartao(filme, aoMudarFavorito) {
@@ -13,7 +14,7 @@ export function criarCartao(filme, aoMudarFavorito) {
 
   const link = document.createElement('a');
   link.className = 'cartao-link';
-  link.href = `filme.html?id=${filme.id}`;
+  link.href = linkDetalhes(filme); // filme.html ou serie.html
 
   const poster = urlImagem(filme.poster_path, 'w342');
   if (poster) {
@@ -54,8 +55,9 @@ export function criarBotaoFavorito(filme, aoMudar) {
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'coracao';
-  botao.dataset.favoritoId = filme.id;
-  pintarCoracao(botao, ehFavorito(filme.id));
+  const tipo = tipoValido(filme.tipo);
+  botao.dataset.favoritoId = `${tipo}:${filme.id}`; // ex.: "serie:1396"
+  pintarCoracao(botao, ehFavorito(tipo, filme.id));
 
   // Navegador bloqueando o armazenamento: o coração aparece, mas desligado.
   if (!favoritosDisponiveis()) {
@@ -83,7 +85,8 @@ export function criarBotaoFavorito(filme, aoMudar) {
 // pessoa volta para uma página pelo botão voltar (ela pode ter mudado algo).
 export function atualizarCoracoes(raiz = document) {
   for (const botao of raiz.querySelectorAll('[data-favorito-id]')) {
-    pintarCoracao(botao, ehFavorito(Number(botao.dataset.favoritoId)));
+    const [tipo, id] = botao.dataset.favoritoId.split(':');
+    pintarCoracao(botao, ehFavorito(tipo, Number(id)));
   }
 }
 
