@@ -1,61 +1,53 @@
 // Tudo que conversa com a API do TMDB fica neste arquivo.
-// Nada aqui mexe na página (document/window), por isso dá para testar no Node.
+// O site NÃO fala direto com o TMDB: ele chama o intermediário no Supabase
+// (supabase/functions/tmdb), mandando o token do login. É o intermediário que
+// conhece a chave do TMDB. Nada aqui mexe na página, por isso dá para testar no Node.
 
 import { TIPOS, normalizar } from './tipos.js';
-
-const BASE = 'https://api.themoviedb.org/3';
-const CHAVE_MODELO = 'COLE_SUA_CHAVE_AQUI';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js';
+import { tokenDeAcesso, irParaLogin } from './conta.js';
 
 // Erro com um "codigo" para a página decidir qual mensagem mostrar.
 export class ErroTMDB extends Error {
   constructor(codigo, mensagem = codigo, status = null) {
     super(mensagem);
     this.name = 'ErroTMDB';
-    this.codigo = codigo; // 'sem-chave' | 'chave-invalida' | 'rede' | 'api'
+    this.codigo = codigo; // 'sem-sessao' | 'rede' | 'api'
     this.status = status; // código HTTP, quando o TMDB respondeu com erro
   }
 }
 
-// Monta a URL completa de uma chamada. Parâmetros vazios são ignorados,
-// assim quem chama pode passar filtros opcionais sem se preocupar.
-export function montarUrl(caminho, parametros, apiKey) {
-  const busca = new URLSearchParams({ api_key: apiKey, language: 'pt-BR' });
+// Monta a URL do intermediário. O caminho do TMDB vai no parâmetro "caminho".
+// Parâmetros vazios são ignorados, assim quem chama pode passar filtros
+// opcionais sem se preocupar.
+export function montarUrl(caminho, parametros, base = SUPABASE_URL) {
+  const busca = new URLSearchParams({ caminho, language: 'pt-BR' });
   for (const [nome, valor] of Object.entries(parametros)) {
     if (valor === undefined || valor === null || valor === '') continue;
     busca.set(nome, valor);
   }
-  return `${BASE}${caminho}?${busca}`;
+  return `${base}/functions/v1/tmdb?${busca}`;
 }
 
-let chaveEmCache = null;
-
-// Carrega a chave de js/config.js. Usamos import() dinâmico (e não um import
-// no topo do arquivo) porque, se o arquivo não existir, um import normal
-// quebraria a página inteira — assim conseguimos mostrar uma mensagem útil.
-export async function carregarChave(importar = () => import('./config.js')) {
-  if (chaveEmCache) return chaveEmCache;
-  let modulo;
-  try {
-    modulo = await importar();
-  } catch {
-    throw new ErroTMDB('sem-chave');
-  }
-  const chave = modulo.API_KEY;
-  if (!chave || chave === CHAVE_MODELO) throw new ErroTMDB('sem-chave');
-  chaveEmCache = chave; // só guardamos chaves que parecem válidas
-  return chave;
+// Sem login (ou login vencido): vai para a tela de entrar.
+function semSessao() {
+  irParaLogin();
+  return new ErroTMDB('sem-sessao');
 }
 
 // Faz a chamada e transforma qualquer problema num ErroTMDB.
 export async function buscarTMDB(caminho, parametros = {}) {
-  const url = montarUrl(caminho, parametros, await carregarChave());
+  const token = await tokenDeAcesso();
+  if (!token) throw semSessao();
   let resposta;
   try {
-    resposta = await fetch(url);
+    resposta = await fetch(montarUrl(caminho, parametros), {
+      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_CHAVE_PUBLICA },
+    });
   } catch {
     throw new ErroTMDB('rede');
   }
-  if (resposta.status === 401) throw new ErroTMDB('chave-invalida');
+  if (resposta.status === 401) throw semSessao();
   if (!resposta.ok) throw new ErroTMDB('api', `TMDB respondeu ${resposta.status}`, resposta.status);
   return resposta.json();
 }

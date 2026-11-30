@@ -110,9 +110,8 @@ export function mostrarMensagem(alvo, texto, botao) {
 // Texto amigável para cada tipo de erro (veja ErroTMDB em api.js).
 export function mensagemDeErro(erro) {
   switch (erro?.codigo) {
-    case 'sem-chave':
-    case 'chave-invalida':
-      return 'Chave da API não configurada ou inválida. Copie js/config.example.js para js/config.js e cole sua chave do TMDB.';
+    case 'sem-sessao':
+      return 'Sua sessão expirou. Entre de novo.';
     case 'rede':
       return 'Não foi possível conectar ao TMDB. Verifique sua internet.';
     default:
@@ -132,9 +131,10 @@ export function deveVoltarNoHistorico(tamanhoHistorico, referrer, origem) {
   return tamanhoHistorico > 1 && veioDoApp(referrer, origem);
 }
 
-// Erros de chave não se resolvem clicando em "Tentar novamente".
-export function erroDeChave(erro) {
-  return erro?.codigo === 'sem-chave' || erro?.codigo === 'chave-invalida';
+// Sessão expirada não se resolve clicando em "Tentar novamente"
+// (a pessoa já está sendo levada para a tela de login).
+export function erroDeSessao(erro) {
+  return erro?.codigo === 'sem-sessao';
 }
 
 // Rodapé com os créditos exigidos pelo TMDB e pela JustWatch.

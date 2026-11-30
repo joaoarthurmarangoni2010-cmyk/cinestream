@@ -8,7 +8,7 @@ import {
 } from './estado.js';
 import { urlImagem, semRepetidos } from './formatar.js';
 import {
-  criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, atualizarCoracoes,
+  criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes,
 } from './ui.js';
 
 const grade = document.getElementById('grade');
@@ -300,7 +300,7 @@ async function carregarLista() {
   } catch (erro) {
     if (minhaRequisicao !== requisicaoAtual) return;
     console.error(erro);
-    const botao = erroDeChave(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregarLista };
+    const botao = erroDeSessao(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregarLista };
     mostrarMensagem(grade, mensagemDeErro(erro), botao);
   }
 }

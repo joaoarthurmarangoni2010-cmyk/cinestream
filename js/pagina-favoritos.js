@@ -5,7 +5,7 @@
 import { provedoresTitulo } from './api.js';
 import { lerFavoritos, situacaoStreaming, emParalelo, favoritosDisponiveis } from './favoritos.js';
 import { urlImagem } from './formatar.js';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao } from './ui.js';
 
 const grade = document.getElementById('grade');
 const titulo = document.getElementById('titulo-favoritos');
@@ -90,7 +90,7 @@ async function montarPagina() {
   atualizarTitulo();
 
   // Disponibilidade de cada um. Um erro num filme não atrapalha os outros.
-  let erroDeChaveVisto = null;
+  let erroDeSessaoVisto = null;
   await emParalelo(favoritos, 5, async (favorito) => {
     const i = favoritos.indexOf(favorito);
     try {
@@ -101,13 +101,13 @@ async function montarPagina() {
       if (minhaMontagem !== montagemAtual) return;
       console.error(erro);
       linhas[i].textContent = 'Não foi possível verificar';
-      if (erroDeChave(erro)) erroDeChaveVisto = erro;
+      if (erroDeSessao(erro)) erroDeSessaoVisto = erro;
     }
   });
 
   // Erro de chave: um aviso só, no topo, em vez de repetir em cada cartão.
-  if (erroDeChaveVisto && minhaMontagem === montagemAtual) {
-    mostrarAviso(mensagemDeErro(erroDeChaveVisto));
+  if (erroDeSessaoVisto && minhaMontagem === montagemAtual) {
+    mostrarAviso(mensagemDeErro(erroDeSessaoVisto));
   }
 }
 

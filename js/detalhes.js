@@ -5,7 +5,7 @@ import {
   urlImagem, formatarNota, formatarDuracao, agruparProvedores, formatarTemporadas, situacaoSerie,
 } from './formatar.js';
 import {
-  criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, deveVoltarNoHistorico,
+  criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, deveVoltarNoHistorico,
   criarBotaoFavorito, atualizarCoracoes,
 } from './ui.js';
 
@@ -131,7 +131,7 @@ export function iniciarDetalhes(tipo) {
         mostrarMensagem(alvo, NAO_ENCONTRADO[tipo]);
         return;
       }
-      const botao = erroDeChave(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregar };
+      const botao = erroDeSessao(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregar };
       mostrarMensagem(alvo, mensagemDeErro(erro), botao);
     }
   }

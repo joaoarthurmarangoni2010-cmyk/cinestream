@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarUrl, carregarChave, escolherProvedores } from '../js/api.js';
+import { montarUrl, escolherProvedores } from '../js/api.js';
+
+const BASE = 'https://x.supabase.co';
 
 const prov = (id, br, mundial = 0) => ({ provider_id: id, display_priority: mundial, display_priorities: { BR: br } });
 
@@ -23,34 +25,23 @@ test('escolherProvedores limita a 10 e põe quem não tem prioridade BR no fim',
   assert.ok(!ids.includes(999));
 });
 
-test('montarUrl junta base, chave e idioma', () => {
-  const url = new URL(montarUrl('/discover/movie', { page: 2 }, 'K'));
-  assert.deepStrictEqual(url.origin + url.pathname, 'https://api.themoviedb.org/3/discover/movie');
-  assert.deepStrictEqual(url.searchParams.get('api_key'), 'K');
+test('montarUrl aponta para o intermediário, sem chave do TMDB', () => {
+  const url = new URL(montarUrl('/discover/movie', { page: 2 }, BASE));
+  assert.deepStrictEqual(url.origin + url.pathname, 'https://x.supabase.co/functions/v1/tmdb');
+  assert.deepStrictEqual(url.searchParams.get('caminho'), '/discover/movie');
   assert.deepStrictEqual(url.searchParams.get('language'), 'pt-BR');
   assert.deepStrictEqual(url.searchParams.get('page'), '2');
+  assert.equal(url.searchParams.has('api_key'), false);
 });
 
 test('montarUrl ignora parâmetros vazios', () => {
-  const url = new URL(montarUrl('/x', { a: undefined, b: null, c: '', d: 0 }, 'K'));
+  const url = new URL(montarUrl('/x', { a: undefined, b: null, c: '', d: 0 }, BASE));
   assert.deepStrictEqual(
     [url.searchParams.has('a'), url.searchParams.has('b'), url.searchParams.has('c'), url.searchParams.get('d')],
     [false, false, false, '0']);
 });
 
 test('montarUrl codifica acentos, espaços e &', () => {
-  const url = new URL(montarUrl('/search/movie', { query: 'amor & ódio' }, 'K'));
+  const url = new URL(montarUrl('/search/movie', { query: 'amor & ódio' }, BASE));
   assert.deepStrictEqual(url.searchParams.get('query'), 'amor & ódio');
-});
-
-test('carregarChave sem config.js lança sem-chave', async () => {
-  await assert.rejects(
-    carregarChave(() => Promise.reject(new Error('404'))),
-    (e) => e.codigo === 'sem-chave');
-});
-
-test('carregarChave com chave modelo lança sem-chave', async () => {
-  await assert.rejects(
-    carregarChave(() => Promise.resolve({ API_KEY: 'COLE_SUA_CHAVE_AQUI' })),
-    (e) => e.codigo === 'sem-chave');
 });

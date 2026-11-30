@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ErroTMDB } from '../js/api.js';
-import { mensagemDeErro, veioDoApp, deveVoltarNoHistorico } from '../js/ui.js';
+import { mensagemDeErro, erroDeSessao, veioDoApp, deveVoltarNoHistorico } from '../js/ui.js';
 
-const TEXTO_CHAVE = 'Chave da API não configurada ou inválida. Copie js/config.example.js para js/config.js e cole sua chave do TMDB.';
+test('mensagemDeErro sessão expirada', () =>
+  assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('sem-sessao')), 'Sua sessão expirou. Entre de novo.'));
 
-test('mensagemDeErro sem chave e chave inválida', () => {
-  assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('sem-chave')), TEXTO_CHAVE);
-  assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('chave-invalida')), TEXTO_CHAVE);
+test('erroDeSessao', () => {
+  assert.equal(erroDeSessao(new ErroTMDB('sem-sessao')), true);
+  assert.equal(erroDeSessao(new ErroTMDB('rede')), false);
 });
 
 test('mensagemDeErro rede', () =>
