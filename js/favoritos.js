@@ -2,6 +2,8 @@
 // Toda função recebe o "armazenamento" como parâmetro (o padrão é o
 // localStorage de verdade). Assim os testes no Node usam um de mentira.
 
+import { tipoValido } from './tipos.js';
+
 export const CHAVE = 'cinestream:favoritos:v1'; // "v1": se o formato mudar, dá para migrar
 
 // O localStorage do navegador, ou null se ele estiver bloqueado (ex.: "bloquear
@@ -47,17 +49,24 @@ export function lerFavoritos(armazenamento = armazenamentoPadrao()) {
 
   const favoritos = lista
     .filter(itemValido) // um item ruim não derruba os outros
+    .map((item) => ({ ...item, tipo: tipoValido(item.tipo) })) // itens antigos: filme
     .sort((a, b) => String(b.adicionadoEm).localeCompare(String(a.adicionadoEm)));
   return { favoritos, corrompido: false };
 }
 
-export function ehFavorito(id, armazenamento = armazenamentoPadrao()) {
-  return lerFavoritos(armazenamento).favoritos.some((f) => f.id === id);
+// Um favorito é identificado por TIPO + id: o TMDB usa os mesmos números
+// para filmes e séries (o filme 1396 e a série 1396 são coisas diferentes).
+function mesmo(a, tipo, id) {
+  return a.tipo === tipo && a.id === id;
 }
 
-// Adiciona o filme se ainda não for favorito, ou remove se já for.
+export function ehFavorito(tipo, id, armazenamento = armazenamentoPadrao()) {
+  return lerFavoritos(armazenamento).favoritos.some((f) => mesmo(f, tipoValido(tipo), id));
+}
+
+// Adiciona o filme/série se ainda não for favorito, ou remove se já for.
 // Devolve true se ele passou a ser favorito.
-export function alternarFavorito(filme, agora, armazenamento = armazenamentoPadrao()) {
+export function alternarFavorito(item, agora, armazenamento = armazenamentoPadrao()) {
   const { favoritos, corrompido } = lerFavoritos(armazenamento);
 
   // Antes de gravar por cima de um valor ilegível, guardamos uma cópia dele
@@ -66,16 +75,17 @@ export function alternarFavorito(filme, agora, armazenamento = armazenamentoPadr
     armazenamento.setItem(`${CHAVE}:backup:${agora}`, armazenamento.getItem(CHAVE));
   }
 
-  const jaEra = favoritos.some((f) => f.id === filme.id);
+  const tipo = tipoValido(item.tipo);
+  const jaEra = favoritos.some((f) => mesmo(f, tipo, item.id));
   const nova = jaEra
-    ? favoritos.filter((f) => f.id !== filme.id)
+    ? favoritos.filter((f) => !mesmo(f, tipo, item.id))
     : [...favoritos, {
-      tipo: 'filme',
-      id: filme.id,
-      title: filme.title,
-      poster_path: filme.poster_path,
-      vote_average: filme.vote_average,
-      vote_count: filme.vote_count,
+      tipo,
+      id: item.id,
+      title: item.title,
+      poster_path: item.poster_path,
+      vote_average: item.vote_average,
+      vote_count: item.vote_count,
       adicionadoEm: agora,
     }];
   armazenamento.setItem(CHAVE, JSON.stringify(nova));
