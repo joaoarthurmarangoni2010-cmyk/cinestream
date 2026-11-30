@@ -3,9 +3,11 @@
 // da página de um filme, ou recarregar a página, mantenha tudo como estava.
 // Nada aqui mexe na página, por isso tem testes no Node.
 
+import { TIPOS, tipoValido } from './tipos.js';
+
 const ORDENS = ['popularidade', 'avaliacao', 'recentes'];
 
-export const ESTADO_PADRAO = { servicos: [], genero: null, ordem: 'popularidade', busca: '' };
+export const ESTADO_PADRAO = { tipo: 'filme', servicos: [], genero: null, ordem: 'popularidade', busca: '' };
 
 // Número inteiro positivo, ou null se o texto não for um.
 function lerId(texto) {
@@ -22,6 +24,7 @@ export function lerEstado(query) {
     .filter((id) => id !== null);
   const ordem = params.get('ordem');
   return {
+    tipo: tipoValido(params.get('tipo')),
     servicos,
     genero: lerId(params.get('genero')),
     ordem: ORDENS.includes(ordem) ? ordem : ESTADO_PADRAO.ordem,
@@ -35,10 +38,17 @@ export function manterServicos(estado, idsValidos) {
   return { ...estado, servicos: estado.servicos.filter((id) => idsValidos.includes(id)) };
 }
 
+// Mesma ideia para o gênero: filmes e séries têm gêneros diferentes, então
+// um gênero de filme numa URL de séries vira "Todos".
+export function manterGenero(estado, idsValidos) {
+  return idsValidos.includes(estado.genero) ? estado : { ...estado, genero: null };
+}
+
 // O contrário de lerEstado: transforma o estado no texto "?..." da URL.
 // Campos com valor padrão ficam de fora, para a URL ficar curta.
 export function estadoParaQuery(estado) {
   const params = new URLSearchParams();
+  if (estado.tipo !== ESTADO_PADRAO.tipo) params.set('tipo', estado.tipo);
   if (estado.servicos.length) params.set('servicos', estado.servicos.join('|'));
   if (estado.genero !== null) params.set('genero', estado.genero);
   if (estado.ordem !== ESTADO_PADRAO.ordem) params.set('ordem', estado.ordem);
@@ -47,7 +57,7 @@ export function estadoParaQuery(estado) {
   return texto ? `?${texto}` : '';
 }
 
-// Traduz o estado para os parâmetros do endpoint /discover/movie do TMDB.
+// Traduz o estado para os parâmetros do endpoint /discover do TMDB (filmes ou séries).
 // "hoje" vem de fora (formato AAAA-MM-DD) para o teste não depender do relógio.
 export function parametrosDiscover(estado, hoje) {
   const params = { watch_region: 'BR', with_watch_monetization_types: 'flatrate' };
@@ -59,8 +69,9 @@ export function parametrosDiscover(estado, hoje) {
     params.sort_by = 'vote_average.desc';
     params['vote_count.gte'] = 100; // evita filme com 1 voto nota 10 no topo
   } else if (estado.ordem === 'recentes') {
-    params.sort_by = 'primary_release_date.desc';
-    params['primary_release_date.lte'] = hoje; // nada de lançamentos futuros
+    const campoData = TIPOS[estado.tipo].campoData; // filmes e séries usam campos diferentes
+    params.sort_by = `${campoData}.desc`;
+    params[`${campoData}.lte`] = hoje; // nada de lançamentos futuros
     params['vote_count.gte'] = 10;
   } else {
     params.sort_by = 'popularity.desc';
