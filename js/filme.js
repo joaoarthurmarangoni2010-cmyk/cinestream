@@ -1,7 +1,7 @@
 // Lógica da página de detalhes (filme.html?id=123).
 import { detalhesFilme } from './api.js';
 import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from './formatar.js';
-import { criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
+import { criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, veioDoApp } from './ui.js';
 
 const alvo = document.getElementById('detalhes');
 document.body.append(criarRodape());
@@ -15,12 +15,13 @@ function el(tag, classe, texto) {
 }
 
 // "← Voltar": volta no histórico (mantendo os filtros da lista).
-// Se a página foi aberta direto por um link, não há para onde voltar: vai para a lista.
+// Se a pessoa não veio de uma página do CineStream (link direto, outro site),
+// o link segue normalmente para a lista.
 function criarVoltar() {
   const link = el('a', 'voltar', '← Voltar');
   link.href = 'index.html';
   link.addEventListener('click', (evento) => {
-    if (history.length > 1) {
+    if (veioDoApp(document.referrer, location.origin)) {
       evento.preventDefault();
       history.back();
     }
@@ -62,7 +63,7 @@ function mostrarFilme(filme) {
   // Imagem de fundo (backdrop). Sem ela, o CSS mostra só o gradiente.
   const topo = el('div', 'topo-filme');
   const fundo = urlImagem(filme.backdrop_path, 'w1280');
-  if (fundo) topo.style.setProperty('--fundo-filme', `url("${fundo}")`);
+  if (fundo) topo.style.setProperty('--fundo-filme', `url("${encodeURI(fundo)}")`);
 
   const poster = urlImagem(filme.poster_path, 'w342');
   const capa = poster ? document.createElement('img') : el('div', 'sem-poster', 'Sem imagem');

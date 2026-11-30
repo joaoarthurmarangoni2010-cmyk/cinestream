@@ -3,8 +3,8 @@
 //   - listagem: filmes em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
 import { listarFilmes, buscarFilmes, listarProvedores, listarGeneros } from './api.js';
-import { lerEstado, estadoParaQuery, parametrosDiscover } from './estado.js';
-import { urlImagem } from './formatar.js';
+import { lerEstado, estadoParaQuery, parametrosDiscover, manterServicos } from './estado.js';
+import { urlImagem, semRepetidos } from './formatar.js';
 import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
 
 const grade = document.getElementById('grade');
@@ -24,7 +24,9 @@ function hojeISO() {
 // Troca a URL para o estado dado. pushState cria uma entrada no histórico
 // (o botão voltar desfaz); replaceState só substitui a atual.
 function irPara(estado, { novaEntrada }) {
-  const url = 'index.html' + estadoParaQuery(estado);
+  const query = estadoParaQuery(estado);
+  if (query === location.search) return; // nada mudou: não duplica o histórico
+  const url = 'index.html' + query;
   if (novaEntrada) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
 }
@@ -80,6 +82,15 @@ async function montarFiltros() {
   ]);
 
   filtros.replaceChildren(titulo, grupoServicos, seletorGenero, seletorOrdem);
+
+  // Se a URL tem um serviço que não virou checkbox, ele sai da URL
+  // (senão filtraria a lista sem a pessoa conseguir desmarcar).
+  const estado = lerEstado(location.search);
+  const limpo = manterServicos(estado, provedores.map((p) => p.provider_id));
+  if (limpo.servicos.length !== estado.servicos.length) {
+    irPara(limpo, { novaEntrada: false });
+    carregarLista();
+  }
   sincronizarControles();
   // Qualquer mudança aplica na hora (sem botão "Aplicar").
   filtros.addEventListener('change', aoMudarFiltro);
@@ -174,6 +185,8 @@ let paginaAtual = 0;
 // Cada carregamento ganha um número. Se o usuário mudar o filtro antes
 // da resposta anterior chegar, a resposta antiga é ignorada.
 let requisicaoAtual = 0;
+// Ids dos filmes já na grade, para "Carregar mais" não repetir nenhum.
+let idsMostrados = new Set();
 
 function buscarPagina(estado, pagina) {
   if (estado.busca) return buscarFilmes(estado.busca, pagina);
@@ -220,7 +233,8 @@ async function carregarLista() {
         : 'Nenhum filme encontrado com esses filtros.');
       return;
     }
-    grade.replaceChildren(...dados.results.map(criarCartao));
+    idsMostrados = new Set();
+    grade.replaceChildren(...semRepetidos(dados.results, idsMostrados).map(criarCartao));
     atualizarPaginacao(dados);
   } catch (erro) {
     if (minhaRequisicao !== requisicaoAtual) return;
@@ -237,10 +251,13 @@ async function carregarMais() {
   try {
     const dados = await buscarPagina(lerEstado(location.search), paginaAtual + 1);
     if (minhaRequisicao !== requisicaoAtual) return;
-    grade.append(...dados.results.map(criarCartao));
+    // Se a página vier toda repetida, nada é acrescentado, mas o botão
+    // continua lá para buscar a seguinte.
+    grade.append(...semRepetidos(dados.results, idsMostrados).map(criarCartao));
     atualizarPaginacao(dados);
     botaoMais.textContent = 'Carregar mais';
   } catch (erro) {
+    if (minhaRequisicao !== requisicaoAtual) return; // falha de uma lista antiga
     console.error(erro);
     botaoMais.textContent = 'Falhou — tentar novamente';
   } finally {
