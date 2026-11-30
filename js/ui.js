@@ -2,11 +2,18 @@
 // Sempre usamos textContent (e não innerHTML) com dados da API,
 // para que um título com "<" ou ">" nunca vire HTML.
 import { urlImagem, formatarNota } from './formatar.js';
+import { ehFavorito, alternarFavorito } from './favoritos.js';
 
-export function criarCartao(filme) {
-  const cartao = document.createElement('a');
+// Cartão de filme: um contêiner com o link (pôster, título, nota) e,
+// AO LADO do link (nunca dentro), o botão de favorito. Se o botão ficasse
+// dentro do <a>, clicar no coração abriria o filme.
+export function criarCartao(filme, aoMudarFavorito) {
+  const cartao = document.createElement('div');
   cartao.className = 'cartao';
-  cartao.href = `filme.html?id=${filme.id}`;
+
+  const link = document.createElement('a');
+  link.className = 'cartao-link';
+  link.href = `filme.html?id=${filme.id}`;
 
   const poster = urlImagem(filme.poster_path, 'w342');
   if (poster) {
@@ -14,12 +21,12 @@ export function criarCartao(filme) {
     img.src = poster;
     img.alt = `Pôster de ${filme.title}`;
     img.loading = 'lazy';
-    cartao.append(img);
+    link.append(img);
   } else {
     const vazio = document.createElement('div');
     vazio.className = 'sem-poster';
     vazio.textContent = 'Sem imagem';
-    cartao.append(vazio);
+    link.append(vazio);
   }
 
   const titulo = document.createElement('h3');
@@ -27,9 +34,42 @@ export function criarCartao(filme) {
   const nota = document.createElement('span');
   nota.className = 'nota';
   nota.textContent = `★ ${formatarNota(filme.vote_average, filme.vote_count)}`;
+  link.append(titulo, nota);
 
-  cartao.append(titulo, nota);
+  cartao.append(link, criarBotaoFavorito(filme, aoMudarFavorito));
   return cartao;
+}
+
+// Deixa o botão com a cara certa: ♥ se é favorito, ♡ se não é.
+function pintarCoracao(botao, favorito) {
+  botao.textContent = favorito ? '♥' : '♡';
+  botao.setAttribute('aria-pressed', String(favorito));
+  botao.setAttribute('aria-label', favorito ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+  botao.title = botao.getAttribute('aria-label');
+}
+
+// Botão de coração. "aoMudar(favorito)" é opcional: a página de favoritos
+// usa para tirar o cartão da tela quando o filme é desfavoritado.
+export function criarBotaoFavorito(filme, aoMudar) {
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'coracao';
+  botao.dataset.favoritoId = filme.id;
+  pintarCoracao(botao, ehFavorito(filme.id));
+  botao.addEventListener('click', () => {
+    const favorito = alternarFavorito(filme, new Date().toISOString());
+    pintarCoracao(botao, favorito);
+    if (aoMudar) aoMudar(favorito);
+  });
+  return botao;
+}
+
+// Relê os favoritos e acerta todos os corações da página. Usado quando a
+// pessoa volta para uma página pelo botão voltar (ela pode ter mudado algo).
+export function atualizarCoracoes(raiz = document) {
+  for (const botao of raiz.querySelectorAll('[data-favorito-id]')) {
+    pintarCoracao(botao, ehFavorito(Number(botao.dataset.favoritoId)));
+  }
 }
 
 // Troca o conteúdo de "alvo" por uma mensagem (e, se quiser, um botão).

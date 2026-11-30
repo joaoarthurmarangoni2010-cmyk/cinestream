@@ -1,7 +1,10 @@
 // Lógica da página de detalhes (filme.html?id=123).
 import { detalhesFilme } from './api.js';
 import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from './formatar.js';
-import { criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, deveVoltarNoHistorico } from './ui.js';
+import {
+  criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, deveVoltarNoHistorico,
+  criarBotaoFavorito, atualizarCoracoes,
+} from './ui.js';
 
 const alvo = document.getElementById('detalhes');
 document.body.append(criarRodape());
@@ -87,7 +90,11 @@ function mostrarFilme(filme) {
   const sinopse = el('p', 'sinopse', filme.overview || 'Sinopse não disponível.');
   const ondeAssistir = criarOndeAssistir(filme['watch/providers']?.results?.BR);
 
-  info.append(titulo, meta, nota, el('h2', '', 'Sinopse'), sinopse, ondeAssistir);
+  // Título e coração lado a lado.
+  const linhaTitulo = el('div', 'linha-titulo');
+  linhaTitulo.append(titulo, criarBotaoFavorito(filme));
+
+  info.append(linhaTitulo, meta, nota, el('h2', '', 'Sinopse'), sinopse, ondeAssistir);
   topo.append(capa, info);
   alvo.replaceChildren(criarVoltar(), topo);
 }
@@ -113,3 +120,6 @@ async function carregarFilme() {
 }
 
 carregarFilme();
+
+// Voltando a esta página pelo histórico, o coração pode estar desatualizado.
+window.addEventListener('pageshow', () => atualizarCoracoes());

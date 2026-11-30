@@ -9,6 +9,13 @@
 <body>
   <header class="cabecalho">
     <a class="marca" href="index.html">CineStream</a>
+    <nav class="acoes-cabecalho">
+      <a class="link-favoritos" href="favoritos.html">♥ Meus favoritos</a>
+      <!-- Sem JavaScript especial: o envio leva para index.html?busca=... -->
+      <form class="busca" action="index.html" method="get" role="search">
+        <input type="search" name="busca" placeholder="Buscar filme..." aria-label="Buscar filme">
+      </form>
+    </nav>
   </header>
 
   <main id="detalhes" class="detalhes"></main>

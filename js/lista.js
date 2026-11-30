@@ -5,7 +5,9 @@
 import { listarFilmes, buscarFilmes, listarProvedores, listarGeneros } from './api.js';
 import { lerEstado, estadoParaQuery, parametrosDiscover, manterServicos } from './estado.js';
 import { urlImagem, semRepetidos } from './formatar.js';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
+import {
+  criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, atualizarCoracoes,
+} from './ui.js';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros');
@@ -234,7 +236,7 @@ async function carregarLista() {
       return;
     }
     idsMostrados = new Set();
-    grade.replaceChildren(...semRepetidos(dados.results, idsMostrados).map(criarCartao));
+    grade.replaceChildren(...semRepetidos(dados.results, idsMostrados).map((filme) => criarCartao(filme)));
     atualizarPaginacao(dados);
   } catch (erro) {
     if (minhaRequisicao !== requisicaoAtual) return;
@@ -253,7 +255,7 @@ async function carregarMais() {
     if (minhaRequisicao !== requisicaoAtual) return;
     // Se a página vier toda repetida, nada é acrescentado, mas o botão
     // continua lá para buscar a seguinte.
-    grade.append(...semRepetidos(dados.results, idsMostrados).map(criarCartao));
+    grade.append(...semRepetidos(dados.results, idsMostrados).map((filme) => criarCartao(filme)));
     atualizarPaginacao(dados);
     botaoMais.textContent = 'Carregar mais';
   } catch (erro) {
@@ -270,3 +272,7 @@ botaoMais.addEventListener('click', carregarMais);
 // ===== Início =====
 sincronizarControles();
 carregarLista();
+
+// Ao voltar para esta página pelo botão voltar, os corações podem estar
+// desatualizados (a pessoa pode ter favoritado na página do filme).
+window.addEventListener('pageshow', () => atualizarCoracoes());
