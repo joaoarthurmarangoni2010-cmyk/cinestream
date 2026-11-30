@@ -6,10 +6,11 @@ const CHAVE_MODELO = 'COLE_SUA_CHAVE_AQUI';
 
 // Erro com um "codigo" para a página decidir qual mensagem mostrar.
 export class ErroTMDB extends Error {
-  constructor(codigo, mensagem = codigo) {
+  constructor(codigo, mensagem = codigo, status = null) {
     super(mensagem);
     this.name = 'ErroTMDB';
     this.codigo = codigo; // 'sem-chave' | 'chave-invalida' | 'rede' | 'api'
+    this.status = status; // código HTTP, quando o TMDB respondeu com erro
   }
 }
 
@@ -53,7 +54,7 @@ export async function buscarTMDB(caminho, parametros = {}) {
     throw new ErroTMDB('rede');
   }
   if (resposta.status === 401) throw new ErroTMDB('chave-invalida');
-  if (!resposta.ok) throw new ErroTMDB('api', `TMDB respondeu ${resposta.status}`);
+  if (!resposta.ok) throw new ErroTMDB('api', `TMDB respondeu ${resposta.status}`, resposta.status);
   return resposta.json();
 }
 
@@ -68,6 +69,11 @@ export async function listarProvedores() {
   return dados.results
     .sort((a, b) => (a.display_priority ?? 999) - (b.display_priority ?? 999))
     .slice(0, 10);
+}
+
+// Tudo sobre um filme, já com o "onde assistir" na mesma chamada.
+export function detalhesFilme(id) {
+  return buscarTMDB(`/movie/${id}`, { append_to_response: 'watch/providers' });
 }
 
 // Gêneros de filme, com nomes em português.

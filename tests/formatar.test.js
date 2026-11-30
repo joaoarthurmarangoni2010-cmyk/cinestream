@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlImagem, formatarNota } from '../js/formatar.js';
+import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from '../js/formatar.js';
+
+test('formatarDuracao', () => assert.deepStrictEqual(
+  [formatarDuracao(135), formatarDuracao(120), formatarDuracao(45), formatarDuracao(0), formatarDuracao(null)],
+  ['2h 15min', '2h', '45min', '', '']));
+
+test('agruparProvedores ordem e vazios', () => assert.deepStrictEqual(
+  agruparProvedores({ buy: [{ provider_id: 2 }], flatrate: [{ provider_id: 8 }], rent: [] }),
+  [{ titulo: 'Assinatura', provedores: [{ provider_id: 8 }] }, { titulo: 'Comprar', provedores: [{ provider_id: 2 }] }]));
+
+test('agruparProvedores sem dados BR', () => assert.deepStrictEqual(agruparProvedores(undefined), []));
 
 test('urlImagem monta URL', () =>
   assert.deepStrictEqual(urlImagem('/a.jpg', 'w342'), 'https://image.tmdb.org/t/p/w342/a.jpg'));

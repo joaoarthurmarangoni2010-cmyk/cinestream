@@ -163,6 +163,41 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   color: var(--texto-fraco);
 }
 
+/* ===== Página de detalhes ===== */
+.detalhes { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem; }
+.voltar {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+  color: var(--texto-fraco);
+}
+.voltar:hover { color: var(--texto); }
+.topo-filme {
+  --fundo-filme: none;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 2rem;
+  padding: 2rem;
+  border-radius: var(--raio);
+  /* escurece o backdrop e mistura com o roxo/azul do tema */
+  background:
+    linear-gradient(90deg, rgba(13, 11, 26, 0.97) 30%, rgba(13, 11, 26, 0.8)),
+    var(--fundo-filme) center / cover,
+    linear-gradient(135deg, var(--roxo), var(--azul));
+  border: 1px solid var(--borda);
+}
+.topo-filme .poster { width: 100%; border-radius: var(--raio); aspect-ratio: 2 / 3; object-fit: cover; }
+.info h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+.ano { font-weight: 400; color: var(--texto-fraco); }
+.meta { color: var(--texto-fraco); margin: 0.5rem 0; }
+.info .nota { margin: 0; font-size: 1.3rem; display: inline-block; }
+.info h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+.sinopse { margin: 0; max-width: 65ch; }
+.onde-assistir h3 { font-size: 0.85rem; color: var(--texto-fraco); margin: 0.75rem 0 0.4rem; font-weight: 500; }
+.logos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.logos img { width: 46px; height: 46px; border-radius: 8px; }
+.aviso { color: var(--texto-fraco); margin: 0; }
+
 /* ===== Rodapé ===== */
 .rodape {
   text-align: center;
@@ -181,4 +216,7 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   .busca { flex-basis: auto; }
   .conteudo { grid-template-columns: 1fr; padding: 1rem; }
   #grade { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .detalhes { padding: 1rem; }
+  .topo-filme { grid-template-columns: 1fr; padding: 1rem; }
+  .topo-filme .poster { max-width: 200px; }
 }
