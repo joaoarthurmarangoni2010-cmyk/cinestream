@@ -18,6 +18,26 @@ export function formatarDuracao(minutos) {
   return `${horas}h ${resto}min`;
 }
 
+// Temporadas e episódios de uma série: "2 temporadas · 18 episódios",
+// "1 temporada · 1 episódio". O que não houver (ou for 0) fica de fora.
+export function formatarTemporadas(temporadas, episodios) {
+  const partes = [];
+  if (temporadas) partes.push(`${temporadas} ${temporadas === 1 ? 'temporada' : 'temporadas'}`);
+  if (episodios) partes.push(`${episodios} ${episodios === 1 ? 'episódio' : 'episódios'}`);
+  return partes.join(' · ');
+}
+
+// Situação da série, traduzida. Valores que não conhecemos não aparecem.
+const SITUACOES = {
+  'Returning Series': 'Em andamento',
+  Ended: 'Finalizada',
+  Canceled: 'Cancelada',
+  'In Production': 'Em produção',
+};
+export function situacaoSerie(status) {
+  return SITUACOES[status] ?? '';
+}
+
 // Organiza o "onde assistir" do Brasil em grupos, na ordem em que aparecem
 // na tela. Grupos sem nenhum serviço ficam de fora.
 const GRUPOS = [['flatrate', 'Assinatura'], ['rent', 'Alugar'], ['buy', 'Comprar']];

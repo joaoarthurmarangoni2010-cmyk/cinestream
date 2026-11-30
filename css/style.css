@@ -282,6 +282,14 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .info h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
 .ano { font-weight: 400; color: var(--texto-fraco); }
 .meta { color: var(--texto-fraco); margin: 0.5rem 0; }
+.situacao {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--roxo);
+  font-size: 0.8rem;
+}
 .info .nota { margin: 0; font-size: 1.3rem; display: inline-block; }
 .info h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
 .sinopse { margin: 0; max-width: 65ch; }
