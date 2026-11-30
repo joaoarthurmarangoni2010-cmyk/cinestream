@@ -52,12 +52,17 @@ async function montarFiltros() {
     caixa.type = 'checkbox';
     caixa.name = 'servico';
     caixa.value = p.provider_id;
-    const logo = document.createElement('img');
-    logo.src = urlImagem(p.logo_path, 'w45');
-    logo.alt = '';
+    rotulo.append(caixa);
+    const logoUrl = urlImagem(p.logo_path, 'w45');
+    if (logoUrl) { // sem logo, mostramos só o nome (nada de imagem quebrada)
+      const logo = document.createElement('img');
+      logo.src = logoUrl;
+      logo.alt = '';
+      rotulo.append(logo);
+    }
     const nome = document.createElement('span');
     nome.textContent = p.provider_name;
-    rotulo.append(caixa, logo, nome);
+    rotulo.append(nome);
     grupoServicos.append(rotulo);
   }
 
@@ -180,8 +185,27 @@ function atualizarPaginacao(dados) {
   botaoMais.hidden = paginaAtual >= Math.min(dados.total_pages, LIMITE_PAGINAS);
 }
 
+// Os filtros vêm da API. Se a primeira tentativa falhar (internet caiu, por
+// exemplo), tentamos de novo a cada carregamento da lista — assim o
+// "Tentar novamente" também traz os filtros de volta.
+let filtrosMontados = false;
+let montandoFiltros = false;
+async function garantirFiltros() {
+  if (filtrosMontados || montandoFiltros) return;
+  montandoFiltros = true;
+  try {
+    await montarFiltros();
+    filtrosMontados = true;
+  } catch (erro) {
+    console.error(erro);
+  } finally {
+    montandoFiltros = false;
+  }
+}
+
 // Carrega a página 1 do zero (ao abrir a página, mudar filtro ou buscar).
 async function carregarLista() {
+  garantirFiltros(); // não precisa esperar: os filtros aparecem quando chegarem
   const minhaRequisicao = ++requisicaoAtual;
   const estado = lerEstado(location.search);
   botaoMais.hidden = true;
@@ -228,5 +252,4 @@ botaoMais.addEventListener('click', carregarMais);
 
 // ===== Início =====
 sincronizarControles();
-montarFiltros().catch((erro) => console.error(erro));
 carregarLista();

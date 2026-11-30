@@ -40,8 +40,13 @@ function criarOndeAssistir(dadosBR) {
     secao.append(el('h3', '', grupo.titulo));
     const lista = el('div', 'logos');
     for (const p of grupo.provedores) {
+      const logoUrl = urlImagem(p.logo_path, 'w92');
+      if (!logoUrl) { // sem logo: mostra o nome, nada de imagem quebrada
+        lista.append(el('span', 'provedor-sem-logo', p.provider_name));
+        continue;
+      }
       const logo = document.createElement('img');
-      logo.src = urlImagem(p.logo_path, 'w92');
+      logo.src = logoUrl;
       logo.alt = p.provider_name;
       logo.title = p.provider_name;
       lista.append(logo);

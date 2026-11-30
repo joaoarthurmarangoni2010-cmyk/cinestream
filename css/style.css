@@ -209,6 +209,16 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .onde-assistir h3 { font-size: 0.85rem; color: var(--texto-fraco); margin: 0.75rem 0 0.4rem; font-weight: 500; }
 .logos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .logos img { width: 46px; height: 46px; border-radius: 8px; }
+.provedor-sem-logo {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  background: var(--fundo-claro);
+  border: 1px solid var(--borda);
+  font-size: 0.85rem;
+}
 .aviso { color: var(--texto-fraco); margin: 0; }
 
 /* ===== Rodapé ===== */
