@@ -1,7 +1,9 @@
 // Lógica da página de lista (index.html).
 import { listarFilmes } from './api.js';
+import { criarCartao, criarRodape } from './ui.js';
 
 const grade = document.getElementById('grade');
+document.body.append(criarRodape());
 
 async function carregarLista() {
   try {
@@ -10,13 +12,7 @@ async function carregarLista() {
       with_watch_monetization_types: 'flatrate',
       sort_by: 'popularity.desc',
     });
-    const lista = document.createElement('ul');
-    for (const filme of dados.results) {
-      const item = document.createElement('li');
-      item.textContent = filme.title;
-      lista.append(item);
-    }
-    grade.replaceChildren(lista);
+    grade.replaceChildren(...dados.results.map(criarCartao));
   } catch (erro) {
     console.error(erro);
   }

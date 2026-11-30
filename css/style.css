@@ -1,0 +1,151 @@
+/* ===== Cores e medidas do CineStream ===== */
+:root {
+  --fundo: #0d0b1a;
+  --fundo-claro: #18152b;
+  --borda: #2a2545;
+  --texto: #ece9f7;
+  --texto-fraco: #9d97b8;
+  --roxo: #7b2ff7;
+  --azul: #2f80ed;
+  --gradiente: linear-gradient(90deg, var(--roxo), var(--azul));
+  --raio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a { color: inherit; }
+
+button, select, input {
+  font: inherit;
+  color: var(--texto);
+  background: var(--fundo-claro);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--roxo); }
+button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+/* ===== Cabeçalho ===== */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: var(--gradiente);
+}
+.marca {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.busca { flex: 0 1 320px; }
+.busca input { width: 100%; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
+
+/* ===== Layout: filtros + grade ===== */
+.conteudo {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.filtros {
+  background: var(--fundo-claro);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 1rem;
+  align-self: start;
+}
+
+#grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ===== Cartão de filme ===== */
+.cartao {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: var(--fundo-claro);
+  border-radius: var(--raio);
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  transition: transform 0.15s, border-color 0.15s;
+}
+.cartao:hover, .cartao:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--roxo);
+}
+.cartao img, .sem-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+.sem-poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradiente);
+  opacity: 0.6;
+  font-size: 0.9rem;
+}
+.cartao h3 {
+  font-size: 0.95rem;
+  margin: 0.6rem 0.75rem 0.2rem;
+  line-height: 1.3;
+}
+.nota {
+  margin: 0 0.75rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--gradiente);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== Mensagens (carregando, vazio, erro) ===== */
+.mensagem {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--texto-fraco);
+}
+
+/* ===== Rodapé ===== */
+.rodape {
+  text-align: center;
+  padding: 2rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--borda);
+  color: var(--texto-fraco);
+  font-size: 0.85rem;
+}
+.rodape p { margin: 0.25rem 0; }
+.logo-tmdb { height: 16px; margin-bottom: 0.5rem; }
+
+/* ===== Telas estreitas: filtros vão para cima ===== */
+@media (max-width: 700px) {
+  .cabecalho { flex-direction: column; align-items: stretch; padding: 1rem; }
+  .busca { flex-basis: auto; }
+  .conteudo { grid-template-columns: 1fr; padding: 1rem; }
+  #grade { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
