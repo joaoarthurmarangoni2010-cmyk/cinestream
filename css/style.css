@@ -225,6 +225,16 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   background: var(--fundo-claro);
 }
 .aviso-favoritos[hidden] { display: none; }
+.etiqueta-tipo {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--gradiente);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
 .disponibilidade {
   display: flex;
   flex-wrap: wrap;

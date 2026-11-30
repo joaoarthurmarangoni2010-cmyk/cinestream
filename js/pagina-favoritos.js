@@ -12,7 +12,7 @@ const titulo = document.getElementById('titulo-favoritos');
 const aviso = document.getElementById('aviso-favoritos');
 document.body.append(criarRodape());
 
-const TEXTO_VAZIO = 'Você ainda não tem favoritos. Toque no ♡ de um filme para guardar aqui.';
+const TEXTO_VAZIO = 'Você ainda não tem favoritos. Toque no ♡ de um filme ou série para guardar aqui.';
 const TEXTO_CORROMPIDO = 'Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia será guardada antes de qualquer mudança.';
 const TEXTO_BLOQUEADO = 'Seu navegador está bloqueando o armazenamento de dados deste site, então os favoritos não funcionam aqui.';
 
@@ -74,6 +74,13 @@ async function montarPagina() {
     });
     const linha = document.createElement('div');
     linha.className = 'disponibilidade';
+    // Aqui filmes e séries aparecem juntos: a etiqueta diz quem é série.
+    if (favorito.tipo === 'serie') {
+      const etiqueta = document.createElement('span');
+      etiqueta.className = 'etiqueta-tipo';
+      etiqueta.textContent = 'Série';
+      cartao.append(etiqueta);
+    }
     linha.textContent = 'Verificando...';
     cartao.append(linha);
     linhas.push(linha);
