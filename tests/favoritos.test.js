@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHAVE, lerFavoritos, ehFavorito, alternarFavorito, situacaoStreaming, emParalelo,
+  CHAVE, lerFavoritos, ehFavorito, alternarFavorito, situacaoStreaming, emParalelo, favoritosDisponiveis,
 } from '../js/favoritos.js';
 
 // Um "localStorage" de mentira, para testar sem navegador.
@@ -52,8 +52,26 @@ test('JSON quebrado: lista vazia, corrompido, backup antes de gravar', () => {
   a.setItem(CHAVE, '{quebrado');
   assert.deepStrictEqual(lerFavoritos(a), { favoritos: [], corrompido: true });
   alternarFavorito(filme(1), '2026-11-30T10:00:00Z', a);
-  assert.equal(a.getItem(CHAVE + ':backup'), '{quebrado');
+  assert.equal(a.getItem(CHAVE + ':backup:2026-11-30T10:00:00Z'), '{quebrado');
   assert.equal(ehFavorito(1, a), true);
+});
+
+test('segundo dado quebrado ganha outro backup, sem apagar o primeiro', () => {
+  const a = novo();
+  a.setItem(CHAVE, '{um');
+  alternarFavorito(filme(1), '2026-11-30T10:00:00Z', a);
+  a.setItem(CHAVE, '{dois');
+  alternarFavorito(filme(2), '2026-12-01T10:00:00Z', a);
+  assert.deepStrictEqual(
+    [a.getItem(CHAVE + ':backup:2026-11-30T10:00:00Z'), a.getItem(CHAVE + ':backup:2026-12-01T10:00:00Z')],
+    ['{um', '{dois']);
+});
+
+test('sem armazenamento (navegador bloqueou): lista vazia e indisponível', () => {
+  assert.deepStrictEqual(lerFavoritos(null), { favoritos: [], corrompido: false });
+  assert.equal(ehFavorito(1, null), false);
+  assert.equal(favoritosDisponiveis(null), false);
+  assert.equal(favoritosDisponiveis(novo()), true);
 });
 
 test('situacaoStreaming só conta assinatura', () => {

@@ -4,6 +4,23 @@
 
 export const CHAVE = 'cinestream:favoritos:v1'; // "v1": se o formato mudar, dá para migrar
 
+// O localStorage do navegador, ou null se ele estiver bloqueado (ex.: "bloquear
+// todos os cookies"). Nesse caso alguns navegadores lançam erro só de acessar,
+// então a tentativa fica dentro de um try. Sem armazenamento, os favoritos ficam
+// desligados — mas o resto do app continua funcionando.
+function armazenamentoPadrao() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Dá para usar favoritos neste navegador?
+export function favoritosDisponiveis(armazenamento = armazenamentoPadrao()) {
+  return armazenamento !== null;
+}
+
 // Um item só é aceito se tiver id inteiro e título.
 function itemValido(item) {
   return item !== null && typeof item === 'object'
@@ -12,7 +29,8 @@ function itemValido(item) {
 
 // Lê o valor guardado. Nunca lança erro: dado quebrado vira lista vazia,
 // mas avisamos com "corrompido: true" para a página poder contar ao usuário.
-export function lerFavoritos(armazenamento = globalThis.localStorage) {
+export function lerFavoritos(armazenamento = armazenamentoPadrao()) {
+  if (!armazenamento) return { favoritos: [], corrompido: false };
   const texto = armazenamento.getItem(CHAVE);
   if (texto === null) return { favoritos: [], corrompido: false };
 
@@ -33,18 +51,19 @@ export function lerFavoritos(armazenamento = globalThis.localStorage) {
   return { favoritos, corrompido: false };
 }
 
-export function ehFavorito(id, armazenamento = globalThis.localStorage) {
+export function ehFavorito(id, armazenamento = armazenamentoPadrao()) {
   return lerFavoritos(armazenamento).favoritos.some((f) => f.id === id);
 }
 
 // Adiciona o filme se ainda não for favorito, ou remove se já for.
 // Devolve true se ele passou a ser favorito.
-export function alternarFavorito(filme, agora, armazenamento = globalThis.localStorage) {
+export function alternarFavorito(filme, agora, armazenamento = armazenamentoPadrao()) {
   const { favoritos, corrompido } = lerFavoritos(armazenamento);
 
-  // Antes de gravar por cima de um valor ilegível, guardamos uma cópia dele.
-  if (corrompido && armazenamento.getItem(CHAVE + ':backup') === null) {
-    armazenamento.setItem(CHAVE + ':backup', armazenamento.getItem(CHAVE));
+  // Antes de gravar por cima de um valor ilegível, guardamos uma cópia dele
+  // com a data no nome — assim uma segunda cópia nunca apaga a primeira.
+  if (corrompido) {
+    armazenamento.setItem(`${CHAVE}:backup:${agora}`, armazenamento.getItem(CHAVE));
   }
 
   const jaEra = favoritos.some((f) => f.id === filme.id);

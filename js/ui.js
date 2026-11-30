@@ -2,7 +2,7 @@
 // Sempre usamos textContent (e não innerHTML) com dados da API,
 // para que um título com "<" ou ">" nunca vire HTML.
 import { urlImagem, formatarNota } from './formatar.js';
-import { ehFavorito, alternarFavorito } from './favoritos.js';
+import { ehFavorito, alternarFavorito, favoritosDisponiveis } from './favoritos.js';
 
 // Cartão de filme: um contêiner com o link (pôster, título, nota) e,
 // AO LADO do link (nunca dentro), o botão de favorito. Se o botão ficasse
@@ -56,8 +56,23 @@ export function criarBotaoFavorito(filme, aoMudar) {
   botao.className = 'coracao';
   botao.dataset.favoritoId = filme.id;
   pintarCoracao(botao, ehFavorito(filme.id));
+
+  // Navegador bloqueando o armazenamento: o coração aparece, mas desligado.
+  if (!favoritosDisponiveis()) {
+    botao.disabled = true;
+    botao.title = 'Favoritos indisponíveis neste navegador';
+    return botao;
+  }
+
   botao.addEventListener('click', () => {
-    const favorito = alternarFavorito(filme, new Date().toISOString());
+    let favorito;
+    try {
+      favorito = alternarFavorito(filme, new Date().toISOString());
+    } catch (erro) { // ex.: armazenamento cheio
+      console.error(erro);
+      botao.title = 'Não foi possível salvar o favorito';
+      return;
+    }
     pintarCoracao(botao, favorito);
     if (aoMudar) aoMudar(favorito);
   });

@@ -12,14 +12,14 @@
 
 ## Global Constraints
 
-- Chave do localStorage: `cinestream:favoritos:v1`; cópia de segurança: `cinestream:favoritos:v1:backup`.
+- Chave do localStorage: `cinestream:favoritos:v1`; cópia de segurança: `cinestream:favoritos:v1:backup:<data ISO>` (uma por ocorrência).
 - Formato de cada item: `{ tipo: 'filme', id, title, poster_path, vote_average, vote_count, adicionadoEm }`.
 - Textos exatos:
   - vazio: `"Você ainda não tem favoritos. Toque no ♡ de um filme para guardar aqui."`
   - sem streaming: `"Não está em streaming no momento"`
   - carregando: `"Verificando..."`
   - falha: `"Não foi possível verificar"`
-  - dados corrompidos: `"Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia foi guardada."`
+  - dados corrompidos: `"Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia será guardada antes de qualquer mudança."`
   - rótulos do botão: `aria-label` "Adicionar aos favoritos" / "Remover dos favoritos".
 - Só `flatrate` conta como streaming. Concorrência máxima de 5 nas consultas de disponibilidade.
 - O botão de coração nunca fica dentro de um `<a>`. Dados da API são escritos só com `textContent`.

@@ -49,7 +49,7 @@ O autor quer **formar uma lista separada com seus filmes favoritos** no CineStre
   (`adicionadoEm` é um texto ISO de data e hora). Os nomes dos campos seguem os da API para reaproveitar `criarCartao`.
 - **Dado corrompido** *(decisão de Claude)*:
   - Item com problema dentro de uma lista válida (sem `id` numérico ou sem `title`) → **só esse item é ignorado**, e os outros continuam.
-  - Valor inteiro inválido (JSON quebrado ou algo que não é lista) → lido como lista vazia. **Antes da primeira gravação por cima**, o valor original é copiado para `cinestream:favoritos:v1:backup`, para não se perder. `lerFavoritos` informa que houve problema (veja a interface abaixo), e `favoritos.html` mostra o aviso: "Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia foi guardada."
+  - Valor inteiro inválido (JSON quebrado ou algo que não é lista) → lido como lista vazia. **Antes da primeira gravação por cima**, o valor original é copiado para `cinestream:favoritos:v1:backup:<data ISO>` (uma cópia por ocorrência), para não se perder. `lerFavoritos` informa que houve problema (veja a interface abaixo), e `favoritos.html` mostra o aviso: "Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia será guardada antes de qualquer mudança."
 
 ### Módulo `js/favoritos.js` (sem DOM, testável)
 

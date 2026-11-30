@@ -3,7 +3,7 @@
 // 2) Depois pergunta ao TMDB, filme por filme (no máximo 5 de cada vez),
 //    se cada um ainda está em streaming, e preenche a linha embaixo do cartão.
 import { provedoresFilme } from './api.js';
-import { lerFavoritos, situacaoStreaming, emParalelo } from './favoritos.js';
+import { lerFavoritos, situacaoStreaming, emParalelo, favoritosDisponiveis } from './favoritos.js';
 import { urlImagem } from './formatar.js';
 import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
 
@@ -13,7 +13,8 @@ const aviso = document.getElementById('aviso-favoritos');
 document.body.append(criarRodape());
 
 const TEXTO_VAZIO = 'Você ainda não tem favoritos. Toque no ♡ de um filme para guardar aqui.';
-const TEXTO_CORROMPIDO = 'Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia foi guardada.';
+const TEXTO_CORROMPIDO = 'Seus favoritos salvos estavam com problema e não puderam ser lidos. Uma cópia será guardada antes de qualquer mudança.';
+const TEXTO_BLOQUEADO = 'Seu navegador está bloqueando o armazenamento de dados deste site, então os favoritos não funcionam aqui.';
 
 // Cada montagem da página ganha um número. Respostas da API que chegarem
 // depois de uma montagem mais nova são ignoradas.
@@ -58,6 +59,7 @@ async function montarPagina() {
   const minhaMontagem = ++montagemAtual;
   aviso.hidden = true;
 
+  if (!favoritosDisponiveis()) mostrarAviso(TEXTO_BLOQUEADO);
   const { favoritos, corrompido } = lerFavoritos();
   if (corrompido) mostrarAviso(TEXTO_CORROMPIDO);
 
