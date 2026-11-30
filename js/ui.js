@@ -49,6 +49,24 @@ export function mostrarMensagem(alvo, texto, botao) {
   alvo.replaceChildren(caixa);
 }
 
+// Texto amigável para cada tipo de erro (veja ErroTMDB em api.js).
+export function mensagemDeErro(erro) {
+  switch (erro?.codigo) {
+    case 'sem-chave':
+    case 'chave-invalida':
+      return 'Chave da API não configurada ou inválida. Copie js/config.example.js para js/config.js e cole sua chave do TMDB.';
+    case 'rede':
+      return 'Não foi possível conectar ao TMDB. Verifique sua internet.';
+    default:
+      return 'Algo deu errado ao buscar os filmes.';
+  }
+}
+
+// Erros de chave não se resolvem clicando em "Tentar novamente".
+export function erroDeChave(erro) {
+  return erro?.codigo === 'sem-chave' || erro?.codigo === 'chave-invalida';
+}
+
 // Rodapé com os créditos exigidos pelo TMDB e pela JustWatch.
 export function criarRodape() {
   const rodape = document.createElement('footer');

@@ -145,6 +145,16 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   color: transparent;
 }
 
+/* ===== Carregar mais ===== */
+.mais { text-align: center; margin-top: 2rem; }
+.mais button {
+  background: var(--gradiente);
+  border: 0;
+  font-weight: 600;
+  padding: 0.7rem 2rem;
+}
+.mais button:hover:not(:disabled) { filter: brightness(1.15); }
+
 /* ===== Mensagens (carregando, vazio, erro) ===== */
 .mensagem {
   grid-column: 1 / -1;

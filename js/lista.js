@@ -2,7 +2,7 @@
 import { listarFilmes, listarProvedores, listarGeneros } from './api.js';
 import { lerEstado, estadoParaQuery, parametrosDiscover } from './estado.js';
 import { urlImagem } from './formatar.js';
-import { criarCartao, criarRodape } from './ui.js';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros');
@@ -105,15 +105,64 @@ function aoMudarFiltro() {
 
 // ===== Grade de filmes =====
 
+const botaoMais = document.getElementById('carregar-mais');
+const LIMITE_PAGINAS = 500; // o TMDB não devolve além da página 500
+let paginaAtual = 0;
+// Cada carregamento ganha um número. Se o usuário mudar o filtro antes
+// da resposta anterior chegar, a resposta antiga é ignorada.
+let requisicaoAtual = 0;
+
+function buscarPagina(estado, pagina) {
+  return listarFilmes(parametrosDiscover(estado, hojeISO()), pagina);
+}
+
+function atualizarPaginacao(dados) {
+  paginaAtual = dados.page;
+  botaoMais.hidden = paginaAtual >= Math.min(dados.total_pages, LIMITE_PAGINAS);
+}
+
+// Carrega a página 1 do zero (ao abrir a página ou mudar um filtro).
 async function carregarLista() {
+  const minhaRequisicao = ++requisicaoAtual;
   const estado = lerEstado(location.search);
+  botaoMais.hidden = true;
+  mostrarMensagem(grade, 'Carregando...');
   try {
-    const dados = await listarFilmes(parametrosDiscover(estado, hojeISO()));
+    const dados = await buscarPagina(estado, 1);
+    if (minhaRequisicao !== requisicaoAtual) return; // resposta velha
+    if (dados.results.length === 0) {
+      mostrarMensagem(grade, 'Nenhum filme encontrado com esses filtros.');
+      return;
+    }
     grade.replaceChildren(...dados.results.map(criarCartao));
+    atualizarPaginacao(dados);
   } catch (erro) {
+    if (minhaRequisicao !== requisicaoAtual) return;
     console.error(erro);
+    const botao = erroDeChave(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregarLista };
+    mostrarMensagem(grade, mensagemDeErro(erro), botao);
   }
 }
+
+// Busca a próxima página e acrescenta os filmes no fim da grade.
+async function carregarMais() {
+  const minhaRequisicao = requisicaoAtual;
+  botaoMais.disabled = true;
+  try {
+    const dados = await buscarPagina(lerEstado(location.search), paginaAtual + 1);
+    if (minhaRequisicao !== requisicaoAtual) return;
+    grade.append(...dados.results.map(criarCartao));
+    atualizarPaginacao(dados);
+    botaoMais.textContent = 'Carregar mais';
+  } catch (erro) {
+    console.error(erro);
+    botaoMais.textContent = 'Falhou — tentar novamente';
+  } finally {
+    botaoMais.disabled = false;
+  }
+}
+
+botaoMais.addEventListener('click', carregarMais);
 
 montarFiltros().catch((erro) => console.error(erro));
 carregarLista();
