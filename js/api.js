@@ -94,6 +94,12 @@ export function detalhesFilme(id) {
   return buscarTMDB(`/movie/${id}`, { append_to_response: 'watch/providers' });
 }
 
+// Onde um filme está disponível no Brasil agora (ou undefined se em lugar nenhum).
+export async function provedoresFilme(id) {
+  const dados = await buscarTMDB(`/movie/${id}/watch/providers`);
+  return dados.results?.BR;
+}
+
 // Gêneros de filme, com nomes em português.
 export async function listarGeneros() {
   const dados = await buscarTMDB('/genre/movie/list');
