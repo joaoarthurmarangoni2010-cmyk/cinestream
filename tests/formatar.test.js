@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlImagem, formatarNota, formatarDuracao, agruparProvedores } from '../js/formatar.js';
+import { urlImagem, formatarNota, formatarDuracao, agruparProvedores, semRepetidos } from '../js/formatar.js';
 
 test('formatarDuracao', () => assert.deepStrictEqual(
   [formatarDuracao(135), formatarDuracao(120), formatarDuracao(45), formatarDuracao(0), formatarDuracao(null)],
@@ -28,4 +28,10 @@ test('formatarNota uma casa', () => {
 test('formatarNota ausente', () => {
   assert.deepStrictEqual(formatarNota(undefined), '–');
   assert.deepStrictEqual(formatarNota(0, 0), '–');
+});
+
+test('semRepetidos tira já mostrados e repetidos da própria lista', () => {
+  const vistos = new Set([1]);
+  assert.deepStrictEqual(semRepetidos([{ id: 1 }, { id: 2 }, { id: 2 }, { id: 3 }], vistos).map((f) => f.id), [2, 3]);
+  assert.deepStrictEqual([...vistos].sort(), [1, 2, 3]);
 });

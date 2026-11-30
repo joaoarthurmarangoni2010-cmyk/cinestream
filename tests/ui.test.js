@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ErroTMDB } from '../js/api.js';
-import { mensagemDeErro } from '../js/ui.js';
+import { mensagemDeErro, veioDoApp } from '../js/ui.js';
 
 const TEXTO_CHAVE = 'Chave da API não configurada ou inválida. Copie js/config.example.js para js/config.js e cole sua chave do TMDB.';
 
@@ -14,6 +14,13 @@ test('mensagemDeErro rede', () =>
   assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('rede')), 'Não foi possível conectar ao TMDB. Verifique sua internet.'));
 
 test('mensagemDeErro outros', () => {
-  assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('api')), 'Algo deu errado ao buscar os filmes.');
-  assert.deepStrictEqual(mensagemDeErro(new TypeError('x')), 'Algo deu errado ao buscar os filmes.');
+  assert.deepStrictEqual(mensagemDeErro(new ErroTMDB('api')), 'Algo deu errado ao falar com o TMDB.');
+  assert.deepStrictEqual(mensagemDeErro(new TypeError('x')), 'Algo deu errado ao falar com o TMDB.');
+});
+
+test('veioDoApp só aceita páginas do próprio site', () => {
+  assert.equal(veioDoApp('http://127.0.0.1:5500/index.html?genero=28', 'http://127.0.0.1:5500'), true);
+  assert.equal(veioDoApp('https://google.com/', 'http://127.0.0.1:5500'), false);
+  assert.equal(veioDoApp('', 'http://127.0.0.1:5500'), false);
+  assert.equal(veioDoApp('http://127.0.0.1:55001/x', 'http://127.0.0.1:5500'), false);
 });

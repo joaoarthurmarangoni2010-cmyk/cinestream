@@ -28,6 +28,18 @@ export function agruparProvedores(dadosBR) {
     .filter((grupo) => grupo.provedores.length > 0);
 }
 
+// O TMDB às vezes repete um filme em páginas diferentes. Esta função
+// devolve só os filmes ainda não mostrados e anota os novos em "idsJaMostrados".
+export function semRepetidos(filmes, idsJaMostrados) {
+  const novos = [];
+  for (const filme of filmes) {
+    if (idsJaMostrados.has(filme.id)) continue;
+    idsJaMostrados.add(filme.id);
+    novos.push(filme);
+  }
+  return novos;
+}
+
 // Nota com uma casa decimal ("7.8"). Sem nota, ou sem votos, mostra "–".
 export function formatarNota(nota, votos = 1) {
   if (nota === undefined || nota === null || votos === 0) return '–';

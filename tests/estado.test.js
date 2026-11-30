@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover } from '../js/estado.js';
+import { ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos } from '../js/estado.js';
 
 test('lerEstado vazio = padrão', () => assert.deepStrictEqual(lerEstado(''), ESTADO_PADRAO));
 
@@ -32,3 +32,9 @@ test('parametrosDiscover recentes com filtros', () => assert.deepStrictEqual(
 
 test('parametrosDiscover avaliacao exige 100 votos', () =>
   assert.deepStrictEqual(parametrosDiscover({ ...ESTADO_PADRAO, ordem: 'avaliacao' }, '2026-11-30')['vote_count.gte'], 100));
+
+test('lerEstado apara a busca', () => assert.deepStrictEqual(lerEstado('?busca=%20%20').busca, ''));
+
+test('manterServicos tira ids desconhecidos e mantém o resto', () => assert.deepStrictEqual(
+  manterServicos({ servicos: [8, 999], genero: 28, ordem: 'recentes', busca: 'x' }, [8, 119]),
+  { servicos: [8], genero: 28, ordem: 'recentes', busca: 'x' }));

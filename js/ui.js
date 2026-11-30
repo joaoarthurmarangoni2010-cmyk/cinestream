@@ -58,8 +58,14 @@ export function mensagemDeErro(erro) {
     case 'rede':
       return 'Não foi possível conectar ao TMDB. Verifique sua internet.';
     default:
-      return 'Algo deu errado ao buscar os filmes.';
+      return 'Algo deu errado ao falar com o TMDB.';
   }
+}
+
+// A página anterior era do próprio CineStream? (referrer = de onde o usuário veio)
+// Usado pelo "← Voltar" para não mandar a pessoa para outro site.
+export function veioDoApp(referrer, origem) {
+  return referrer.startsWith(origem + '/');
 }
 
 // Erros de chave não se resolvem clicando em "Tentar novamente".

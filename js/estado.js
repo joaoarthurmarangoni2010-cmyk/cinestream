@@ -25,8 +25,14 @@ export function lerEstado(query) {
     servicos,
     genero: lerId(params.get('genero')),
     ordem: ORDENS.includes(ordem) ? ordem : ESTADO_PADRAO.ordem,
-    busca: params.get('busca') ?? '',
+    busca: (params.get('busca') ?? '').trim(), // só espaços = sem busca
   };
+}
+
+// Tira da lista os serviços que não aparecem como checkbox na tela
+// (URL antiga ou editada à mão). Sem isso, o filtro ficaria "invisível".
+export function manterServicos(estado, idsValidos) {
+  return { ...estado, servicos: estado.servicos.filter((id) => idsValidos.includes(id)) };
 }
 
 // O contrário de lerEstado: transforma o estado no texto "?..." da URL.
