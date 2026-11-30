@@ -90,6 +90,25 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   color: var(--texto-fraco);
   margin-bottom: 0.4rem;
 }
+/* Botões Filmes | Séries */
+.seletor-tipo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seletor-tipo button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+  padding: 0.5rem;
+}
+.seletor-tipo button[aria-pressed="true"] { background: var(--gradiente); }
+
 .servico {
   display: flex;
   align-items: center;

@@ -1,22 +1,39 @@
 // Lógica da página de lista (index.html).
-// A página tem dois modos, decididos pela URL:
-//   - listagem: filmes em streaming, com filtros (?servicos=8&genero=28...)
+// A página mostra filmes OU séries (?tipo=serie) e tem dois modos, decididos pela URL:
+//   - listagem: títulos em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
 import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js';
-import { lerEstado, estadoParaQuery, parametrosDiscover, manterServicos } from './estado.js';
+import {
+  ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero,
+} from './estado.js';
 import { urlImagem, semRepetidos } from './formatar.js';
 import {
   criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave, atualizarCoracoes,
 } from './ui.js';
 
 const grade = document.getElementById('grade');
-const filtros = document.getElementById('filtros');
+const filtros = document.getElementById('filtros-dinamicos'); // serviços, gênero, ordem
+const botoesTipo = document.querySelectorAll('.seletor-tipo button');
 const formBusca = document.getElementById('form-busca');
 const campoBusca = formBusca.elements.busca;
 const infoBusca = document.getElementById('info-busca');
 const tituloBusca = document.getElementById('titulo-busca');
 const botaoMais = document.getElementById('carregar-mais');
 document.body.append(criarRodape());
+
+// Textos que mudam conforme o tipo escolhido.
+const TEXTOS = {
+  filme: {
+    vazio: 'Nenhum filme encontrado com esses filtros.',
+    buscaVazia: 'Nenhum filme encontrado para essa busca.',
+    placeholder: 'Buscar filme...',
+  },
+  serie: {
+    vazio: 'Nenhuma série encontrada com esses filtros.',
+    buscaVazia: 'Nenhuma série encontrada para essa busca.',
+    placeholder: 'Buscar série...',
+  },
+};
 
 // Data de hoje no fuso do computador, no formato AAAA-MM-DD.
 function hojeISO() {
@@ -35,14 +52,18 @@ function irPara(estado, { novaEntrada }) {
 
 // ===== Filtros =====
 
-// Monta a coluna de filtros (uma vez só). Quem marca os controles
-// de acordo com a URL é sincronizarControles().
-async function montarFiltros() {
-  const tipo = lerEstado(location.search).tipo;
-  const [provedores, generos] = await Promise.all([listarProvedores(tipo), listarGeneros(tipo)]);
+// Serviços e gêneros de cada tipo, guardados depois da primeira busca
+// (trocar de Filmes para Séries e voltar não pede tudo de novo à API).
+const cacheFiltros = {};
 
-  const titulo = document.createElement('h2');
-  titulo.textContent = 'Filtros';
+// Monta serviços, gênero e ordem para o tipo dado. Quem marca os controles
+// de acordo com a URL é sincronizarControles().
+async function montarFiltros(tipo) {
+  if (!cacheFiltros[tipo]) {
+    const [provedores, generos] = await Promise.all([listarProvedores(tipo), listarGeneros(tipo)]);
+    cacheFiltros[tipo] = { provedores, generos };
+  }
+  const { provedores, generos } = cacheFiltros[tipo];
 
   // Serviços: um checkbox para cada.
   const grupoServicos = document.createElement('fieldset');
@@ -84,20 +105,25 @@ async function montarFiltros() {
     ['recentes', 'Mais recentes'],
   ]);
 
-  filtros.replaceChildren(titulo, grupoServicos, seletorGenero, seletorOrdem);
+  filtros.replaceChildren(grupoServicos, seletorGenero, seletorOrdem);
 
-  // Se a URL tem um serviço que não virou checkbox, ele sai da URL
-  // (senão filtraria a lista sem a pessoa conseguir desmarcar).
+  // Se a URL tem um serviço ou gênero que não virou opção na tela (URL antiga,
+  // ou gênero de filme numa lista de séries), ele sai da URL — senão filtraria
+  // a lista sem a pessoa conseguir desmarcar.
   const estado = lerEstado(location.search);
-  const limpo = manterServicos(estado, provedores.map((p) => p.provider_id));
-  if (limpo.servicos.length !== estado.servicos.length) {
+  const limpo = manterGenero(
+    manterServicos(estado, provedores.map((p) => p.provider_id)),
+    generos.map((g) => g.id),
+  );
+  if (limpo.servicos.length !== estado.servicos.length || limpo.genero !== estado.genero) {
     irPara(limpo, { novaEntrada: false });
     carregarLista();
   }
   sincronizarControles();
-  // Qualquer mudança aplica na hora (sem botão "Aplicar").
-  filtros.addEventListener('change', aoMudarFiltro);
 }
+
+// Qualquer mudança nos filtros aplica na hora (sem botão "Aplicar").
+filtros.addEventListener('change', aoMudarFiltro);
 
 function criarSelect(nome, textoRotulo, opcoes) {
   const rotulo = document.createElement('label');
@@ -122,6 +148,10 @@ function sincronizarControles() {
   const estado = lerEstado(location.search);
   const buscando = estado.busca !== '';
 
+  for (const botao of botoesTipo) {
+    botao.setAttribute('aria-pressed', String(botao.dataset.tipo === estado.tipo));
+  }
+  campoBusca.placeholder = TEXTOS[estado.tipo].placeholder;
   campoBusca.value = estado.busca;
   infoBusca.hidden = !buscando;
   tituloBusca.textContent = `Resultados para "${estado.busca}"`;
@@ -146,6 +176,7 @@ function estadoDosFiltros() {
     .map((caixa) => Number(caixa.value));
   const genero = filtros.querySelector('select[name="genero"]').value;
   return {
+    tipo: lerEstado(location.search).tipo, // o tipo é escolhido pelos botões, não aqui
     servicos,
     genero: genero === '' ? null : Number(genero),
     ordem: filtros.querySelector('select[name="ordem"]').value,
@@ -156,6 +187,21 @@ function estadoDosFiltros() {
 function aoMudarFiltro() {
   irPara(estadoDosFiltros(), { novaEntrada: false });
   carregarLista();
+}
+
+// ===== Filmes | Séries =====
+
+// Trocar o tipo: gênero e busca são limpos (os gêneros são outros), serviços
+// e ordenação continuam. Cria uma entrada no histórico: voltar desfaz a troca.
+for (const botao of botoesTipo) {
+  botao.addEventListener('click', () => {
+    const atual = lerEstado(location.search);
+    const tipo = botao.dataset.tipo;
+    if (tipo === atual.tipo) return;
+    irPara({ ...ESTADO_PADRAO, tipo, servicos: atual.servicos, ordem: atual.ordem }, { novaEntrada: true });
+    sincronizarControles();
+    carregarLista();
+  });
 }
 
 // ===== Busca =====
@@ -181,7 +227,7 @@ window.addEventListener('popstate', () => {
   carregarLista();
 });
 
-// ===== Grade de filmes =====
+// ===== Grade de títulos =====
 
 const LIMITE_PAGINAS = 500; // o TMDB não devolve além da página 500
 let paginaAtual = 0;
@@ -201,22 +247,27 @@ function atualizarPaginacao(dados) {
   botaoMais.hidden = paginaAtual >= Math.min(dados.total_pages, LIMITE_PAGINAS);
 }
 
-// Os filtros vêm da API. Se a primeira tentativa falhar (internet caiu, por
-// exemplo), tentamos de novo a cada carregamento da lista — assim o
-// "Tentar novamente" também traz os filtros de volta.
-let filtrosMontados = false;
+// Garante que os filtros na tela são do tipo da URL. Os filtros vêm da API:
+// se a tentativa falhar (internet caiu, por exemplo), tentamos de novo a cada
+// carregamento da lista — assim o "Tentar novamente" também os traz de volta.
+let tipoMontado = null; // tipo dos filtros que estão na tela
 let montandoFiltros = false;
 async function garantirFiltros() {
-  if (filtrosMontados || montandoFiltros) return;
+  const tipo = lerEstado(location.search).tipo;
+  if (tipoMontado === tipo || montandoFiltros) return;
   montandoFiltros = true;
+  let deuCerto = false;
   try {
-    await montarFiltros();
-    filtrosMontados = true;
+    await montarFiltros(tipo);
+    tipoMontado = tipo;
+    deuCerto = true;
   } catch (erro) {
     console.error(erro);
   } finally {
     montandoFiltros = false;
   }
+  // Se a pessoa trocou de tipo enquanto montávamos, monta o tipo novo.
+  if (deuCerto && lerEstado(location.search).tipo !== tipoMontado) garantirFiltros();
 }
 
 // Carrega a página 1 do zero (ao abrir a página, mudar filtro ou buscar).
@@ -231,9 +282,7 @@ async function carregarLista() {
     const dados = await buscarPagina(estado, 1);
     if (minhaRequisicao !== requisicaoAtual) return; // resposta velha
     if (dados.results.length === 0) {
-      mostrarMensagem(grade, estado.busca
-        ? 'Nenhum filme encontrado para essa busca.'
-        : 'Nenhum filme encontrado com esses filtros.');
+      mostrarMensagem(grade, estado.busca ? TEXTOS[estado.tipo].buscaVazia : TEXTOS[estado.tipo].vazio);
       return;
     }
     idsMostrados = new Set();
