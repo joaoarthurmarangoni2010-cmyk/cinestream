@@ -2,7 +2,9 @@
 // Sempre usamos textContent (e não innerHTML) com dados da API,
 // para que um título com "<" ou ">" nunca vire HTML.
 import { urlImagem, formatarNota } from './formatar.js';
-import { ehFavorito, alternarFavorito, favoritosDisponiveis } from './favoritos.js';
+import {
+  ehFavorito, alternarFavorito, carregarFavoritos, favoritosCarregados,
+} from './favoritos-conta.js';
 import { linkDetalhes, tipoValido } from './tipos.js';
 
 // Cartão de filme ou série: um contêiner com o link (pôster, título, nota) e,
@@ -59,31 +61,38 @@ export function criarBotaoFavorito(filme, aoMudar) {
   botao.dataset.favoritoId = `${tipo}:${filme.id}`; // ex.: "serie:1396"
   pintarCoracao(botao, ehFavorito(tipo, filme.id));
 
-  // Navegador bloqueando o armazenamento: o coração aparece, mas desligado.
-  if (!favoritosDisponiveis()) {
+  // Os favoritos da conta não carregaram (internet caiu): coração desligado.
+  if (!favoritosCarregados()) {
     botao.disabled = true;
-    botao.title = 'Favoritos indisponíveis neste navegador';
+    botao.title = 'Não foi possível carregar seus favoritos';
     return botao;
   }
 
-  botao.addEventListener('click', () => {
-    let favorito;
+  botao.addEventListener('click', async () => {
+    botao.disabled = true; // evita dois cliques enquanto o banco responde
     try {
-      favorito = alternarFavorito(filme, new Date().toISOString());
-    } catch (erro) { // ex.: armazenamento cheio
+      const favorito = await alternarFavorito({ ...filme, tipo });
+      pintarCoracao(botao, favorito);
+      if (aoMudar) aoMudar(favorito);
+    } catch (erro) { // ex.: internet caiu
       console.error(erro);
       botao.title = 'Não foi possível salvar o favorito';
-      return;
+    } finally {
+      botao.disabled = false;
     }
-    pintarCoracao(botao, favorito);
-    if (aoMudar) aoMudar(favorito);
   });
   return botao;
 }
 
-// Relê os favoritos e acerta todos os corações da página. Usado quando a
-// pessoa volta para uma página pelo botão voltar (ela pode ter mudado algo).
-export function atualizarCoracoes(raiz = document) {
+// Relê os favoritos da conta e acerta todos os corações da página. Usado quando
+// a pessoa volta para uma página pelo botão voltar (ela pode ter mudado algo).
+export async function atualizarCoracoes(raiz = document) {
+  try {
+    await carregarFavoritos();
+  } catch (erro) {
+    console.error(erro);
+    return; // mantém os corações como estavam
+  }
   for (const botao of raiz.querySelectorAll('[data-favorito-id]')) {
     const [tipo, id] = botao.dataset.favoritoId.split(':');
     pintarCoracao(botao, ehFavorito(tipo, Number(id)));

@@ -1,6 +1,8 @@
 // Tela de login (login.html): entrar ou criar conta.
 import { entrar, criarConta, usuarioAtual } from './conta.js';
 import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js';
+import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js';
+import { importarFavoritos } from './favoritos-conta.js';
 
 const form = document.getElementById('form-login');
 const abaEntrar = document.getElementById('aba-entrar');
@@ -29,9 +31,39 @@ function escolherModo(novo) {
 abaEntrar.addEventListener('click', () => escolherModo('entrar'));
 abaCriar.addEventListener('click', () => escolherModo('criar'));
 
-// Depois de entrar. (A Task 4 acrescenta aqui a importação de favoritos antigos.)
+// Depois de entrar: se este navegador tem favoritos de antes das contas,
+// pergunta se a pessoa quer levá-los para a conta. (Perguntamos em vez de
+// importar sozinho: assim uma conta de teste não "rouba" os favoritos de outra.)
 async function aposEntrar() {
-  location.replace(destino);
+  const { favoritos } = lerFavoritosLocais();
+  if (favoritos.length === 0) {
+    location.replace(destino);
+    return;
+  }
+  form.hidden = true;
+  document.querySelector('.abas-login').hidden = true;
+  const painel = document.getElementById('migracao');
+  const n = favoritos.length;
+  document.getElementById('texto-migracao').textContent =
+    `Importar ${n} ${n === 1 ? 'favorito salvo' : 'favoritos salvos'} neste navegador para esta conta?`;
+  painel.hidden = false;
+
+  const importar = document.getElementById('importar');
+  importar.addEventListener('click', async () => {
+    importar.disabled = true;
+    try {
+      await importarFavoritos(favoritos);
+      marcarComoMigrado(localStorage, new Date().toISOString());
+      location.replace(destino);
+    } catch (erro) {
+      console.error(erro);
+      importar.disabled = false;
+      document.getElementById('texto-migracao').textContent =
+        'Não foi possível importar agora. Tente de novo, ou clique em "Agora não".';
+    }
+  });
+  // "Agora não": nada muda, e a pergunta volta no próximo login.
+  document.getElementById('agora-nao').addEventListener('click', () => location.replace(destino));
 }
 
 form.addEventListener('submit', async (evento) => {

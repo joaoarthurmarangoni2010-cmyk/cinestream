@@ -1,6 +1,7 @@
 // Começo comum de todas as páginas do app (menos login.html):
 // exige login e coloca no cabeçalho o e-mail da pessoa e o botão "Sair".
 import { usuarioAtual, sair, irParaLogin } from './conta.js';
+import { carregarFavoritos } from './favoritos-conta.js';
 
 export async function iniciarPagina() {
   const usuario = await usuarioAtual();
@@ -25,6 +26,14 @@ export async function iniciarPagina() {
       location.replace('login.html');
     });
     espaco.replaceChildren(email, botao);
+  }
+
+  // Favoritos da conta, para os corações já nascerem certos. Se falhar
+  // (internet), o resto da página funciona e os corações ficam desligados.
+  try {
+    await carregarFavoritos();
+  } catch (erro) {
+    console.error(erro);
   }
   return usuario;
 }

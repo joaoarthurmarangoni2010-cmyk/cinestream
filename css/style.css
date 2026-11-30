@@ -105,7 +105,7 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .caixa-login input { width: 100%; }
 .botao-principal { width: 100%; background: var(--gradiente); border: 0; font-weight: 600; padding: 0.7rem; }
 .erro-login { color: #ff8fb8; margin: 1rem 0 0; font-size: 0.9rem; }
-.erro-login[hidden], .migracao[hidden] { display: none; }
+.erro-login[hidden], .migracao[hidden], .abas-login[hidden] { display: none; }
 .migracao { margin-top: 1.25rem; display: grid; gap: 0.5rem; }
 .migracao p { margin: 0 0 0.5rem; }
 
