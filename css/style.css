@@ -71,6 +71,29 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   padding: 1rem;
   align-self: start;
 }
+.filtros h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+.filtros fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.filtros legend, .campo > span {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-fraco);
+  margin-bottom: 0.4rem;
+}
+.servico {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.servico input { accent-color: var(--roxo); }
+.servico img { width: 24px; height: 24px; border-radius: 5px; }
+.campo { display: block; margin-bottom: 1rem; }
+.campo select { width: 100%; }
+.filtros:has(:disabled) .servico { cursor: default; }
 
 #grade {
   display: grid;
