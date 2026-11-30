@@ -145,6 +145,19 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   color: transparent;
 }
 
+/* ===== Aviso de busca ===== */
+.info-busca {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--roxo);
+  background: var(--fundo-claro);
+}
+.info-busca[hidden] { display: none; }
+.info-busca h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+.info-busca p { margin: 0 0 0.75rem; color: var(--texto-fraco); font-size: 0.9rem; }
+
 /* ===== Carregar mais ===== */
 .mais { text-align: center; margin-top: 2rem; }
 .mais button {

@@ -9,12 +9,19 @@
 <body>
   <header class="cabecalho">
     <a class="marca" href="index.html">CineStream</a>
-    <div class="busca"></div>
+    <form class="busca" id="form-busca" role="search">
+      <input type="search" name="busca" placeholder="Buscar filme..." aria-label="Buscar filme">
+    </form>
   </header>
 
   <div class="conteudo">
     <aside class="filtros" id="filtros"></aside>
     <main>
+      <div id="info-busca" class="info-busca" hidden>
+        <h2 id="titulo-busca"></h2>
+        <p>Resultados da busca incluem filmes fora do streaming — veja 'Onde assistir' na página do filme.</p>
+        <button type="button" id="limpar-busca">Limpar busca</button>
+      </div>
       <div id="grade"></div>
       <div class="mais">
         <button type="button" id="carregar-mais" hidden>Carregar mais</button>

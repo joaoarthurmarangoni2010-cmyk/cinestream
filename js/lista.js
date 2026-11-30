@@ -1,11 +1,19 @@
 // Lógica da página de lista (index.html).
-import { listarFilmes, listarProvedores, listarGeneros } from './api.js';
+// A página tem dois modos, decididos pela URL:
+//   - listagem: filmes em streaming, com filtros (?servicos=8&genero=28...)
+//   - busca:    resultados de uma busca por nome (?busca=matrix)
+import { listarFilmes, buscarFilmes, listarProvedores, listarGeneros } from './api.js';
 import { lerEstado, estadoParaQuery, parametrosDiscover } from './estado.js';
 import { urlImagem } from './formatar.js';
 import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeChave } from './ui.js';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros');
+const formBusca = document.getElementById('form-busca');
+const campoBusca = formBusca.elements.busca;
+const infoBusca = document.getElementById('info-busca');
+const tituloBusca = document.getElementById('titulo-busca');
+const botaoMais = document.getElementById('carregar-mais');
 document.body.append(criarRodape());
 
 // Data de hoje no fuso do computador, no formato AAAA-MM-DD.
@@ -13,12 +21,19 @@ function hojeISO() {
   return new Date().toLocaleDateString('en-CA');
 }
 
+// Troca a URL para o estado dado. pushState cria uma entrada no histórico
+// (o botão voltar desfaz); replaceState só substitui a atual.
+function irPara(estado, { novaEntrada }) {
+  const url = 'index.html' + estadoParaQuery(estado);
+  if (novaEntrada) history.pushState(null, '', url);
+  else history.replaceState(null, '', url);
+}
+
 // ===== Filtros =====
 
-// Monta a coluna de filtros uma vez, com os controles já marcados
-// de acordo com o estado que está na URL.
+// Monta a coluna de filtros (uma vez só). Quem marca os controles
+// de acordo com a URL é sincronizarControles().
 async function montarFiltros() {
-  const estado = lerEstado(location.search);
   const [provedores, generos] = await Promise.all([listarProvedores(), listarGeneros()]);
 
   const titulo = document.createElement('h2');
@@ -37,7 +52,6 @@ async function montarFiltros() {
     caixa.type = 'checkbox';
     caixa.name = 'servico';
     caixa.value = p.provider_id;
-    caixa.checked = estado.servicos.includes(p.provider_id);
     const logo = document.createElement('img');
     logo.src = urlImagem(p.logo_path, 'w45');
     logo.alt = '';
@@ -51,21 +65,22 @@ async function montarFiltros() {
   const seletorGenero = criarSelect('genero', 'Gênero', [
     ['', 'Todos'],
     ...generos.map((g) => [String(g.id), g.name]),
-  ], estado.genero === null ? '' : String(estado.genero));
+  ]);
 
   // Ordenação.
   const seletorOrdem = criarSelect('ordem', 'Ordenar por', [
     ['popularidade', 'Popularidade'],
     ['avaliacao', 'Melhor avaliados'],
     ['recentes', 'Mais recentes'],
-  ], estado.ordem);
+  ]);
 
   filtros.replaceChildren(titulo, grupoServicos, seletorGenero, seletorOrdem);
+  sincronizarControles();
   // Qualquer mudança aplica na hora (sem botão "Aplicar").
   filtros.addEventListener('change', aoMudarFiltro);
 }
 
-function criarSelect(nome, textoRotulo, opcoes, valorAtual) {
+function criarSelect(nome, textoRotulo, opcoes) {
   const rotulo = document.createElement('label');
   rotulo.className = 'campo';
   const texto = document.createElement('span');
@@ -78,9 +93,32 @@ function criarSelect(nome, textoRotulo, opcoes, valorAtual) {
     opcao.textContent = nomeOpcao;
     select.append(opcao);
   }
-  select.value = valorAtual;
   rotulo.append(texto, select);
   return rotulo;
+}
+
+// Deixa a tela (filtros, campo de busca, aviso) igual ao que está na URL.
+// Chamada ao abrir a página e quando o usuário usa voltar/avançar.
+function sincronizarControles() {
+  const estado = lerEstado(location.search);
+  const buscando = estado.busca !== '';
+
+  campoBusca.value = estado.busca;
+  infoBusca.hidden = !buscando;
+  tituloBusca.textContent = `Resultados para "${estado.busca}"`;
+
+  for (const caixa of filtros.querySelectorAll('input[name="servico"]')) {
+    caixa.checked = estado.servicos.includes(Number(caixa.value));
+  }
+  const genero = filtros.querySelector('select[name="genero"]');
+  const ordem = filtros.querySelector('select[name="ordem"]');
+  if (genero) genero.value = estado.genero === null ? '' : String(estado.genero);
+  if (ordem) ordem.value = estado.ordem;
+
+  // A busca do TMDB não aceita esses filtros, então eles ficam desativados.
+  for (const controle of filtros.querySelectorAll('input, select')) {
+    controle.disabled = buscando;
+  }
 }
 
 // Lê os controles da tela e devolve o estado correspondente.
@@ -97,15 +135,35 @@ function estadoDosFiltros() {
 }
 
 function aoMudarFiltro() {
-  const estado = estadoDosFiltros();
-  // replaceState: atualiza a URL sem criar uma entrada nova no histórico.
-  history.replaceState(null, '', 'index.html' + estadoParaQuery(estado));
+  irPara(estadoDosFiltros(), { novaEntrada: false });
   carregarLista();
 }
 
+// ===== Busca =====
+
+// Mantém os filtros guardados na URL, para que "Limpar busca" volte a eles.
+function mudarBusca(texto) {
+  const estado = { ...lerEstado(location.search), busca: texto };
+  irPara(estado, { novaEntrada: true });
+  sincronizarControles();
+  carregarLista();
+}
+
+formBusca.addEventListener('submit', (evento) => {
+  evento.preventDefault(); // o formulário não recarrega a página
+  mudarBusca(campoBusca.value.trim()); // texto vazio = limpar a busca
+});
+
+document.getElementById('limpar-busca').addEventListener('click', () => mudarBusca(''));
+
+// Botões voltar/avançar do navegador.
+window.addEventListener('popstate', () => {
+  sincronizarControles();
+  carregarLista();
+});
+
 // ===== Grade de filmes =====
 
-const botaoMais = document.getElementById('carregar-mais');
 const LIMITE_PAGINAS = 500; // o TMDB não devolve além da página 500
 let paginaAtual = 0;
 // Cada carregamento ganha um número. Se o usuário mudar o filtro antes
@@ -113,6 +171,7 @@ let paginaAtual = 0;
 let requisicaoAtual = 0;
 
 function buscarPagina(estado, pagina) {
+  if (estado.busca) return buscarFilmes(estado.busca, pagina);
   return listarFilmes(parametrosDiscover(estado, hojeISO()), pagina);
 }
 
@@ -121,17 +180,20 @@ function atualizarPaginacao(dados) {
   botaoMais.hidden = paginaAtual >= Math.min(dados.total_pages, LIMITE_PAGINAS);
 }
 
-// Carrega a página 1 do zero (ao abrir a página ou mudar um filtro).
+// Carrega a página 1 do zero (ao abrir a página, mudar filtro ou buscar).
 async function carregarLista() {
   const minhaRequisicao = ++requisicaoAtual;
   const estado = lerEstado(location.search);
   botaoMais.hidden = true;
+  botaoMais.textContent = 'Carregar mais';
   mostrarMensagem(grade, 'Carregando...');
   try {
     const dados = await buscarPagina(estado, 1);
     if (minhaRequisicao !== requisicaoAtual) return; // resposta velha
     if (dados.results.length === 0) {
-      mostrarMensagem(grade, 'Nenhum filme encontrado com esses filtros.');
+      mostrarMensagem(grade, estado.busca
+        ? 'Nenhum filme encontrado para essa busca.'
+        : 'Nenhum filme encontrado com esses filtros.');
       return;
     }
     grade.replaceChildren(...dados.results.map(criarCartao));
@@ -164,5 +226,7 @@ async function carregarMais() {
 
 botaoMais.addEventListener('click', carregarMais);
 
+// ===== Início =====
+sincronizarControles();
 montarFiltros().catch((erro) => console.error(erro));
 carregarLista();

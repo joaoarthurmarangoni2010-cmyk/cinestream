@@ -63,6 +63,11 @@ export function listarFilmes(parametros, pagina = 1) {
   return buscarTMDB('/discover/movie', { ...parametros, page: pagina });
 }
 
+// Busca por nome. Atenção: a busca do TMDB NÃO filtra por streaming.
+export function buscarFilmes(texto, pagina = 1) {
+  return buscarTMDB('/search/movie', { query: texto, page: pagina });
+}
+
 // Serviços de streaming no Brasil, os mais relevantes primeiro (máximo 10).
 export async function listarProvedores() {
   const dados = await buscarTMDB('/watch/providers/movie', { watch_region: 'BR' });
