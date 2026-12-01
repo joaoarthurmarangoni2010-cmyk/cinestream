@@ -3,8 +3,8 @@
 // Para pintar os corações sem consultar o banco a cada cartão, guardamos em
 // memória um conjunto com "tipo:id" de todos os favoritos (o "cache").
 // Por segurança, o banco só deixa cada pessoa ver e mexer nas próprias linhas (RLS).
-import { obterCliente, loginInvalido } from './conta.js?v=202612010234';
-import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco, erroDeAutorizacao, jaExistia } from './favoritos.js?v=202612010234';
+import { obterCliente, loginInvalido } from './conta.js?v=202612010240';
+import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco, erroDeAutorizacao, jaExistia } from './favoritos.js?v=202612010240';
 
 let chaves = new Set();
 let carregados = false;

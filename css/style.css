@@ -64,6 +64,9 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .link-favoritos:hover, .link-nav:hover { text-decoration: underline; }
 .acoes-cabecalho [aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .busca { flex: 0 1 320px; min-width: 180px; }
+/* Logo ao lado do nome (o clique leva para a tela inicial) */
+.marca { display: inline-flex; align-items: center; gap: 0.6rem; }
+.logo { width: 36px; height: 36px; flex-shrink: 0; }
 .busca input { width: 100%; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
 
 /* ===== Conta no cabeçalho ===== */
@@ -93,7 +96,8 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   background: var(--fundo-claro);
 }
 .caixa-login .marca {
-  display: block;
+  display: flex;
+  justify-content: center;
   text-align: center;
   margin-bottom: 1.5rem;
   background: var(--gradiente);

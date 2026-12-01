@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Ícone da aba do navegador: a mesma logo, com o gradiente roxo-azul do site. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7b2ff7"/>
+      <stop offset="1" stop-color="#2f80ed"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#g)" fill-rule="evenodd" d="M9 6h30a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5zM7 9h4v4H7zM7 17h4v4H7zM7 25h4v4H7zM7 33h4v4H7zM37 9h4v4h-4zM37 17h4v4h-4zM37 25h4v4h-4zM37 33h4v4h-4zM20 16.5v15l12-7.5z"/>
+</svg>

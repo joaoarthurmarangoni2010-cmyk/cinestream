@@ -1,11 +1,11 @@
 // Pedaços de página usados pelas duas telas.
 // Sempre usamos textContent (e não innerHTML) com dados da API,
 // para que um título com "<" ou ">" nunca vire HTML.
-import { urlImagem, formatarNota } from './formatar.js?v=202612010234';
+import { urlImagem, formatarNota } from './formatar.js?v=202612010240';
 import {
   ehFavorito, alternarFavorito, carregarFavoritos, favoritosCarregados,
-} from './favoritos-conta.js?v=202612010234';
-import { linkDetalhes, tipoValido } from './tipos.js?v=202612010234';
+} from './favoritos-conta.js?v=202612010240';
+import { linkDetalhes, tipoValido } from './tipos.js?v=202612010240';
 
 // Cartão de filme ou série: um contêiner com o link (pôster, título, nota) e,
 // AO LADO do link (nunca dentro), o botão de favorito. Se o botão ficasse

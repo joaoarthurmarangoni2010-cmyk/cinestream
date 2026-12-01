@@ -3,8 +3,8 @@
 // A biblioteca do Supabase é baixada de um link (esm.sh), sem npm. Ela só é
 // carregada na primeira vez que alguém precisa dela (import() dentro da função):
 // assim os outros arquivos continuam podendo ser testados no Node.
-import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010234';
-import { configuracaoPreenchida, lerRetornoDoEmail } from './navegacao.js?v=202612010234';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010240';
+import { configuracaoPreenchida, lerRetornoDoEmail } from './navegacao.js?v=202612010240';
 
 // Versão fixa: assim o site não muda sozinho quando sair uma versão nova da biblioteca.
 const BIBLIOTECA = 'https://esm.sh/@supabase/supabase-js@2.120.0';

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Logo do CineStream (branca, para o topo do site): quadro de película com play.
+       Furinhos e play são vazados (fill-rule evenodd): o fundo aparece através deles. -->
+  <path fill="#fff" fill-rule="evenodd" d="M9 6h30a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5zM7 9h4v4H7zM7 17h4v4H7zM7 25h4v4H7zM7 33h4v4H7zM37 9h4v4h-4zM37 17h4v4h-4zM37 25h4v4h-4zM37 33h4v4h-4zM20 16.5v15l12-7.5z"/>
+</svg>

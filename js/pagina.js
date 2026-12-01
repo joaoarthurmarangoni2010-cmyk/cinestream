@@ -1,7 +1,7 @@
 // Começo comum de todas as páginas do app (menos login.html):
 // exige login e coloca no cabeçalho o e-mail da pessoa e o botão "Sair".
-import { usuarioAtual, sair, irParaLogin, mensagemDeConta, desviarParaNovaSenha } from './conta.js?v=202612010234';
-import { carregarFavoritos } from './favoritos-conta.js?v=202612010234';
+import { usuarioAtual, sair, irParaLogin, mensagemDeConta, desviarParaNovaSenha } from './conta.js?v=202612010240';
+import { carregarFavoritos } from './favoritos-conta.js?v=202612010240';
 
 // Página parada com uma explicação (sem isso ela ficaria em branco).
 function pararComMensagem(texto) {

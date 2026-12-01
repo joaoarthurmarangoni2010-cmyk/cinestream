@@ -1,10 +1,10 @@
 // Tela de login (login.html): entrar, criar conta ou pedir uma senha nova.
 import {
   entrar, criarConta, usuarioAtual, mensagemDeConta, pedirNovaSenha, desviarParaNovaSenha,
-} from './conta.js?v=202612010234';
-import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js?v=202612010234';
-import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js?v=202612010234';
-import { importarFavoritos } from './favoritos-conta.js?v=202612010234';
+} from './conta.js?v=202612010240';
+import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js?v=202612010240';
+import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js?v=202612010240';
+import { importarFavoritos } from './favoritos-conta.js?v=202612010240';
 
 const form = document.getElementById('form-login');
 const abaEntrar = document.getElementById('aba-entrar');

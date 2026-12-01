@@ -3,9 +3,9 @@
 // (supabase/functions/tmdb), mandando o token do login. É o intermediário que
 // conhece a chave do TMDB. Nada aqui mexe na página, por isso dá para testar no Node.
 
-import { TIPOS, normalizar } from './tipos.js?v=202612010234';
-import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010234';
-import { tokenDeAcesso, loginInvalido } from './conta.js?v=202612010234';
+import { TIPOS, normalizar } from './tipos.js?v=202612010240';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010240';
+import { tokenDeAcesso, loginInvalido } from './conta.js?v=202612010240';
 
 // Erro com um "codigo" para a página decidir qual mensagem mostrar.
 export class ErroTMDB extends Error {
