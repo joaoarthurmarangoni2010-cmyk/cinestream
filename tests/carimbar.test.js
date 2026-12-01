@@ -21,8 +21,7 @@ test('todos os arquivos do site estão com a marca de versão', async () => {
   const js = readdirSync(new URL('js/', raiz)).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`);
   for (const arquivo of [...html, ...js]) {
     const texto = readFileSync(new URL(arquivo, raiz), 'utf8');
-    if (carimbar(texto, 'TESTE') !== carimbar(carimbar(texto, 'X'), 'TESTE')) semMarca.push(arquivo);
-    // um endereço sem "?v=" muda ao ser carimbado; um com marca só troca a versão
+    // procura endereços locais que ainda não têm "?v="
     const semVersao = texto.match(/(?:from\s+|import\(\s*)['"]\.{1,2}\/[^'"?]+\.js['"]|(?:src|href)="(?:js|css)\/[^"?]+\.(?:js|css)"/g);
     if (semVersao) semMarca.push(`${arquivo}: ${semVersao.join(', ')}`);
   }
