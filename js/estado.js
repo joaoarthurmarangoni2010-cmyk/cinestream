@@ -57,6 +57,13 @@ export function estadoParaQuery(estado) {
   return texto ? `?${texto}` : '';
 }
 
+// Data de hoje no fuso do computador, no formato AAAA-MM-DD ("agora" pode
+// ser passado nos testes). Usada para não mostrar lançamentos futuros.
+export function hojeISO(agora = new Date()) {
+  const dois = (n) => String(n).padStart(2, '0');
+  return `${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}`;
+}
+
 // Traduz o estado para os parâmetros do endpoint /discover do TMDB (filmes ou séries).
 // "hoje" vem de fora (formato AAAA-MM-DD) para o teste não depender do relógio.
 export function parametrosDiscover(estado, hoje) {

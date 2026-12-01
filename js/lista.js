@@ -4,7 +4,7 @@
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
 import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js';
 import {
-  ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero,
+  ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero, hojeISO,
 } from './estado.js';
 import { urlImagem, semRepetidos } from './formatar.js';
 import {
@@ -35,11 +35,6 @@ const TEXTOS = {
     placeholder: 'Buscar série...',
   },
 };
-
-// Data de hoje no fuso do computador, no formato AAAA-MM-DD.
-function hojeISO() {
-  return new Date().toLocaleDateString('en-CA');
-}
 
 // Troca a URL para o estado dado. pushState cria uma entrada no histórico
 // (o botão voltar desfaz); replaceState só substitui a atual.

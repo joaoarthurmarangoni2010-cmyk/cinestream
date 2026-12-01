@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero } from '../js/estado.js';
+import { ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero, hojeISO } from '../js/estado.js';
 
 test('lerEstado vazio = padrão', () => assert.deepStrictEqual(lerEstado(''), ESTADO_PADRAO));
 
@@ -52,3 +52,6 @@ test('parametrosDiscover recentes de série usa first_air_date', () => {
 test('manterGenero', () => assert.deepStrictEqual(
   [manterGenero({ ...ESTADO_PADRAO, genero: 28 }, [18, 35]).genero, manterGenero({ ...ESTADO_PADRAO, genero: 18 }, [18]).genero],
   [null, 18]));
+
+test('hojeISO usa a data local no formato AAAA-MM-DD', () =>
+  assert.equal(hojeISO(new Date(2026, 0, 5, 23, 30)), '2026-01-05'));
