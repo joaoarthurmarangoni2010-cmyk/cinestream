@@ -95,7 +95,6 @@ export async function listarProvedores(tipo) {
   return escolherProvedores(dados.results);
 }
 
-// Tudo sobre um filme ou série, já com o "onde assistir" na mesma chamada.
 // Na mesma chamada dos detalhes vêm também: onde assistir, vídeos (trailer) e
 // créditos (elenco e equipe). "include_video_language" é necessário porque o app
 // pede tudo em pt-BR, e sem ele o TMDB devolveria só vídeos em português.
@@ -113,7 +112,7 @@ export async function detalhesTitulo(tipo, id) {
 export async function destaqueFilme(id) {
   const dados = await buscarTMDB(`/movie/${id}`, {
     append_to_response: 'watch/providers,videos',
-    include_video_language: 'pt,en,null',
+    include_video_language: PARAMETROS_DETALHES.include_video_language,
   });
   return normalizar(dados, 'filme');
 }

@@ -10,6 +10,9 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
 
 ## Como as peças se encaixam
 
+- **Páginas:** `index.html` (tela inicial "Em alta", top 5 de filmes), `catalogo.html` (filmes e séries com filtros),
+  `filme.html` / `serie.html` (detalhes, trailer, elenco e equipe), `favoritos.html` e `login.html`.
+
 - **Site** (`*.html`, `css/`, `js/`): roda no navegador. Não conhece a chave do TMDB.
 - **Supabase Auth**: contas com e-mail e senha.
 - **Tabela `favoritos`** (`supabase/esquema.sql`): os favoritos de cada pessoa. As regras do banco (RLS)

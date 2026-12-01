@@ -47,6 +47,11 @@ async function carregarTop5() {
     return;
   }
 
+  if (filmes.length === 0) {
+    mostrarMensagem(alvo, 'Nenhum filme em alta agora.');
+    return;
+  }
+
   // Os 5 cartões aparecem já, com o número da posição e "Verificando...".
   const linhas = [];
   const cartoes = filmes.map((filme, i) => {

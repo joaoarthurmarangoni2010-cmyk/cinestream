@@ -31,7 +31,16 @@ function criarJanela() {
   noYoutube.rel = 'noopener';
   noYoutube.textContent = 'Assistir no YouTube ↗';
 
-  dialogo.append(topo, video, noYoutube);
+  // Tudo fica dentro de uma "caixa". O <dialog> em si não tem espaçamento:
+  // assim, um clique cujo alvo é o próprio <dialog> só pode ser no fundo escuro.
+  const caixa = document.createElement('div');
+  caixa.className = 'player-caixa';
+  caixa.append(topo, video, noYoutube);
+  dialogo.append(caixa);
+
+  // Nome da janela para leitores de tela.
+  titulo.id = 'titulo-player-trailer';
+  dialogo.setAttribute('aria-labelledby', titulo.id);
 
   // Clique no fundo escuro (fora da caixa do player) fecha.
   dialogo.addEventListener('click', (evento) => {

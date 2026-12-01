@@ -54,15 +54,16 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 }
 .acoes-cabecalho {
   display: flex;
+  flex-wrap: wrap; /* sem espaço, os itens descem para outra linha */
   align-items: center;
-  gap: 1.25rem;
-  flex: 0 1 520px;
+  gap: 0.5rem 1.25rem;
+  flex: 0 1 auto;
   justify-content: flex-end;
 }
 .link-favoritos, .link-nav { text-decoration: none; font-weight: 600; white-space: nowrap; }
 .link-favoritos:hover, .link-nav:hover { text-decoration: underline; }
-[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
-.busca { flex: 0 1 320px; }
+.acoes-cabecalho [aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.busca { flex: 0 1 320px; min-width: 180px; }
 .busca input { width: 100%; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
 
 /* ===== Conta no cabeçalho ===== */
@@ -407,13 +408,14 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .botao-trailer:hover { filter: brightness(1.15); }
 .player-trailer {
   width: min(960px, 94vw);
-  padding: 1rem;
+  padding: 0; /* o espaçamento fica na .player-caixa (veja trailer.js) */
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   background: var(--fundo-claro);
   color: var(--texto);
 }
 .player-trailer::backdrop { background: rgba(5, 4, 12, 0.85); }
+.player-caixa { padding: 1rem; }
 .player-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .player-topo h2 { margin: 0; font-size: 1.05rem; }
 .player-fechar { background: transparent; font-size: 1.1rem; line-height: 1; }
