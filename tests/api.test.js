@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarUrl, escolherProvedores } from '../js/api.js';
+import { montarUrl, escolherProvedores, PARAMETROS_DETALHES } from '../js/api.js';
 
 const BASE = 'https://x.supabase.co';
 
@@ -44,4 +44,10 @@ test('montarUrl ignora parâmetros vazios', () => {
 test('montarUrl codifica acentos, espaços e &', () => {
   const url = new URL(montarUrl('/search/movie', { query: 'amor & ódio' }, BASE));
   assert.deepStrictEqual(url.searchParams.get('query'), 'amor & ódio');
+});
+
+test('PARAMETROS_DETALHES pede trailer e créditos em pt e en', () => {
+  const url = new URL(montarUrl('/movie/603', PARAMETROS_DETALHES, BASE));
+  assert.deepStrictEqual([url.searchParams.get('append_to_response'), url.searchParams.get('include_video_language')],
+    ['watch/providers,videos,credits', 'pt,en,null']);
 });

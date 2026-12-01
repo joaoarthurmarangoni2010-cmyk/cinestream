@@ -96,9 +96,26 @@ export async function listarProvedores(tipo) {
 }
 
 // Tudo sobre um filme ou série, já com o "onde assistir" na mesma chamada.
+// Na mesma chamada dos detalhes vêm também: onde assistir, vídeos (trailer) e
+// créditos (elenco e equipe). "include_video_language" é necessário porque o app
+// pede tudo em pt-BR, e sem ele o TMDB devolveria só vídeos em português.
+export const PARAMETROS_DETALHES = {
+  append_to_response: 'watch/providers,videos,credits',
+  include_video_language: 'pt,en,null',
+};
+
 export async function detalhesTitulo(tipo, id) {
-  const dados = await buscarTMDB(`/${TIPOS[tipo].caminho}/${id}`, { append_to_response: 'watch/providers' });
+  const dados = await buscarTMDB(`/${TIPOS[tipo].caminho}/${id}`, PARAMETROS_DETALHES);
   return normalizar(dados, tipo);
+}
+
+// Para a tela inicial: onde o filme está e o trailer (sem os créditos, que ali não aparecem).
+export async function destaqueFilme(id) {
+  const dados = await buscarTMDB(`/movie/${id}`, {
+    append_to_response: 'watch/providers,videos',
+    include_video_language: 'pt,en,null',
+  });
+  return normalizar(dados, 'filme');
 }
 
 // Onde um título está disponível no Brasil agora (ou undefined se em lugar nenhum).
