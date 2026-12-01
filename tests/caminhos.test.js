@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 // O Node 26 importa .ts direto (ele só remove os tipos).
-import { caminhoPermitido, montarUrlTmdb } from '../supabase/functions/tmdb/caminhos.ts';
+import { caminhoPermitido, montarUrlTmdb } from '../supabase/functions/tmdb/index.ts';
 
 test('caminhoPermitido aceita os caminhos do app', () => {
   for (const c of ['/discover/movie', '/discover/tv', '/search/tv', '/movie/603', '/tv/1396',

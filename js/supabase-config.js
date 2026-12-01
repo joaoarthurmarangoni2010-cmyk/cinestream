@@ -5,5 +5,5 @@
 //
 // Onde achar: painel do Supabase → Project Settings → API Keys.
 // A chave pública pode se chamar "publishable key" (sb_publishable_...) ou "anon key".
-export const SUPABASE_URL = 'COLE_A_URL_DO_PROJETO';
-export const SUPABASE_CHAVE_PUBLICA = 'COLE_A_CHAVE_PUBLICA';
+export const SUPABASE_URL = 'https://xpvqtsxqfoljdwkwefys.supabase.co';
+export const SUPABASE_CHAVE_PUBLICA = 'sb_publishable_KGkcpIBei8YZxFQBg-ekpQ_3F4Y9Sp5';

@@ -8,8 +8,35 @@
 //
 // No painel do Supabase, a opção "Verify JWT" desta função fica DESLIGADA:
 // a conferência do login é feita aqui dentro, com auth.getUser().
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { caminhoPermitido, montarUrlTmdb } from './caminhos.ts';
+//
+// Tudo fica neste ÚNICO arquivo (é só colar no editor do painel). As duas regras
+// "puras" lá embaixo são exportadas e testadas no Node (tests/caminhos.test.js):
+// por isso o servidor só liga quando o arquivo roda no Deno (veja o fim).
+
+// ===== Regras puras (testadas no Node) =====
+
+// Só estes caminhos da API do TMDB podem ser pedidos — exatamente os que o
+// CineStream usa. Assim ninguém usa a nossa chave para outras partes da API.
+const PERMITIDOS: RegExp[] = [
+  /^\/(discover|search)\/(movie|tv)$/,          // listas e busca
+  /^\/(movie|tv)\/\d+(\/watch\/providers)?$/,     // detalhes e "onde assistir"
+  /^\/watch\/providers\/(movie|tv)$/,           // lista de serviços
+  /^\/genre\/(movie|tv)\/list$/,                // gêneros
+];
+
+export function caminhoPermitido(caminho: string): boolean {
+  return PERMITIDOS.some((regra) => regra.test(caminho));
+}
+
+// Monta a URL do TMDB com a chave do SERVIDOR. Se alguém mandar um "api_key"
+// próprio nos parâmetros, ele é substituído pelo nosso.
+export function montarUrlTmdb(caminho: string, params: URLSearchParams, chave: string): string {
+  const busca = new URLSearchParams(params);
+  busca.set('api_key', chave);
+  return `https://api.themoviedb.org/3${caminho}?${busca}`;
+}
+
+// ===== O servidor (só no Deno, na nuvem do Supabase) =====
 
 // O site (GitHub Pages ou Live Server) chama esta função de outro endereço.
 // Liberamos qualquer origem: quem protege é o token de login, não o endereço.
@@ -26,13 +53,16 @@ function responderJson(corpo: unknown, status: number): Response {
   });
 }
 
-Deno.serve(async (req: Request) => {
+async function atender(req: Request): Promise<Response> {
   // O navegador pergunta antes ("preflight") se pode chamar: respondemos que sim.
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
 
   // 1. Quem está pedindo?
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!token) return responderJson({ erro: 'login necessário' }, 401);
+  // A biblioteca do Supabase é carregada aqui dentro (e não no topo do arquivo)
+  // para o Node conseguir importar este arquivo nos testes.
+  const { createClient } = await import('npm:@supabase/supabase-js@2');
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
     Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -67,4 +97,8 @@ Deno.serve(async (req: Request) => {
     status: resposta.status,
     headers: { ...CORS, 'Content-Type': 'application/json' },
   });
-});
+}
+
+// Liga o servidor só quando estamos no Deno (na nuvem). No Node (testes),
+// "Deno" não existe e nada é ligado.
+if (typeof Deno !== 'undefined') Deno.serve(atender);
