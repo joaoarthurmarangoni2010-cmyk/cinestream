@@ -1,8 +1,10 @@
-// Tela inicial "Em alta" (index.html): os 5 filmes mais populares agora entre
-// os disponíveis por assinatura no Brasil.
-// 1) Busca a lista (a mesma do catálogo, ordenada por popularidade) e mostra os 5.
-// 2) Depois, para cada um, busca onde assistir e o trailer, e completa o cartão.
-import { listarTitulos, destaqueFilme } from './api.js';
+// Tela inicial "Em alta" (index.html): os 5 filmes e as 5 séries mais populares
+// agora entre os disponíveis por assinatura no Brasil.
+// Cada fileira:
+// 1) busca a lista (a mesma do catálogo, ordenada por popularidade) e mostra os 5;
+// 2) depois, para cada um, busca onde assistir e o trailer, e completa o cartão.
+// As duas fileiras carregam ao mesmo tempo, e uma falhar não atrapalha a outra.
+import { listarTitulos, destaqueTitulo } from './api.js';
 import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js';
 import { situacaoStreaming } from './favoritos.js';
 import { urlImagem } from './formatar.js';
@@ -12,10 +14,13 @@ import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao
 import { iniciarPagina } from './pagina.js';
 
 const QUANTOS = 5;
-const alvo = document.getElementById('top5');
+const FILEIRAS = {
+  filme: { alvo: document.getElementById('top5-filmes'), vazio: 'Nenhum filme em alta agora.' },
+  serie: { alvo: document.getElementById('top5-series'), vazio: 'Nenhuma série em alta agora.' },
+};
 document.body.append(criarRodape());
 
-// Logos dos serviços de assinatura onde o filme está.
+// Logos dos serviços de assinatura onde o título está.
 function preencherOndeAssistir(linha, dadosBR) {
   linha.replaceChildren();
   for (const p of situacaoStreaming(dadosBR).provedores) {
@@ -34,28 +39,31 @@ function preencherOndeAssistir(linha, dadosBR) {
   }
 }
 
-async function carregarTop5() {
+// Monta a fileira de um tipo ('filme' ou 'serie').
+async function carregarTop5(tipo) {
+  const { alvo, vazio } = FILEIRAS[tipo];
   mostrarMensagem(alvo, 'Carregando...');
-  let filmes;
+  let titulos;
   try {
-    const dados = await listarTitulos('filme', parametrosDiscover(ESTADO_PADRAO, hojeISO()));
-    filmes = dados.results.slice(0, QUANTOS);
+    const estado = { ...ESTADO_PADRAO, tipo };
+    const dados = await listarTitulos(tipo, parametrosDiscover(estado, hojeISO()));
+    titulos = dados.results.slice(0, QUANTOS);
   } catch (erro) {
     console.error(erro);
-    const botao = erroDeSessao(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: carregarTop5 };
+    const botao = erroDeSessao(erro) ? undefined : { texto: 'Tentar novamente', aoClicar: () => carregarTop5(tipo) };
     mostrarMensagem(alvo, mensagemDeErro(erro), botao);
     return;
   }
 
-  if (filmes.length === 0) {
-    mostrarMensagem(alvo, 'Nenhum filme em alta agora.');
+  if (titulos.length === 0) {
+    mostrarMensagem(alvo, vazio);
     return;
   }
 
   // Os 5 cartões aparecem já, com o número da posição e "Verificando...".
   const linhas = [];
-  const cartoes = filmes.map((filme, i) => {
-    const cartao = criarCartao(filme);
+  const cartoes = titulos.map((titulo, i) => {
+    const cartao = criarCartao(titulo);
     const posicao = document.createElement('span');
     posicao.className = 'posicao';
     posicao.textContent = String(i + 1);
@@ -70,12 +78,12 @@ async function carregarTop5() {
 
   // Depois, onde assistir e trailer de cada um (os 5 ao mesmo tempo).
   // Se um falhar, o cartão dele fica sem logos e sem trailer; os outros seguem.
-  await Promise.all(filmes.map(async (filme, i) => {
+  await Promise.all(titulos.map(async (titulo, i) => {
     try {
-      const detalhe = await destaqueFilme(filme.id);
+      const detalhe = await destaqueTitulo(tipo, titulo.id);
       preencherOndeAssistir(linhas[i], detalhe['watch/providers']?.results?.BR);
       const trailer = escolherTrailer(detalhe.videos?.results);
-      if (trailer) cartoes[i].append(criarBotaoTrailer(trailer, filme.title, '▶ Trailer'));
+      if (trailer) cartoes[i].append(criarBotaoTrailer(trailer, titulo.title, '▶ Trailer'));
     } catch (erro) {
       console.error(erro);
       linhas[i].replaceChildren();
@@ -89,4 +97,5 @@ window.addEventListener('pageshow', (evento) => {
 });
 
 await iniciarPagina(); // sem login, vai para login.html e para aqui
-carregarTop5();
+carregarTop5('filme');
+carregarTop5('serie');

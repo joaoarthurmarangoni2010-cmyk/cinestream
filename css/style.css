@@ -399,6 +399,10 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   text-decoration: none;
 }
 .ver-catalogo:hover { filter: brightness(1.15); }
+.titulo-fileira { font-size: 1.3rem; margin: 2rem 0 1rem; }
+.titulo-fileira:first-of-type { margin-top: 0; }
+.botoes-catalogo { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.botoes-catalogo .ver-catalogo { margin-top: 0; }
 .linha-titulo { flex-wrap: wrap; }
 
 /* ===== Trailer ===== */

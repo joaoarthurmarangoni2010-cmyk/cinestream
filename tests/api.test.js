@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montarUrl, escolherProvedores, PARAMETROS_DETALHES } from '../js/api.js';
+import { montarUrl, escolherProvedores, PARAMETROS_DETALHES, PARAMETROS_DESTAQUE } from '../js/api.js';
 
 const BASE = 'https://x.supabase.co';
 
@@ -51,3 +51,6 @@ test('PARAMETROS_DETALHES pede trailer e créditos em pt e en', () => {
   assert.deepStrictEqual([url.searchParams.get('append_to_response'), url.searchParams.get('include_video_language')],
     ['watch/providers,videos,credits', 'pt,en,null']);
 });
+
+test('PARAMETROS_DESTAQUE pede onde assistir e trailer, sem créditos', () => assert.deepStrictEqual(
+  PARAMETROS_DESTAQUE, { append_to_response: 'watch/providers,videos', include_video_language: 'pt,en,null' }));

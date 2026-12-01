@@ -108,13 +108,15 @@ export async function detalhesTitulo(tipo, id) {
   return normalizar(dados, tipo);
 }
 
-// Para a tela inicial: onde o filme está e o trailer (sem os créditos, que ali não aparecem).
-export async function destaqueFilme(id) {
-  const dados = await buscarTMDB(`/movie/${id}`, {
-    append_to_response: 'watch/providers,videos',
-    include_video_language: PARAMETROS_DETALHES.include_video_language,
-  });
-  return normalizar(dados, 'filme');
+// Para a tela inicial: onde o título está e o trailer (sem os créditos, que ali não aparecem).
+export const PARAMETROS_DESTAQUE = {
+  append_to_response: 'watch/providers,videos',
+  include_video_language: PARAMETROS_DETALHES.include_video_language,
+};
+
+export async function destaqueTitulo(tipo, id) {
+  const dados = await buscarTMDB(`/${TIPOS[tipo].caminho}/${id}`, PARAMETROS_DESTAQUE);
+  return normalizar(dados, tipo);
 }
 
 // Onde um título está disponível no Brasil agora (ou undefined se em lugar nenhum).
