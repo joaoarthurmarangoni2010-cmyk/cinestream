@@ -14,7 +14,7 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
 - **Supabase Auth**: contas com e-mail e senha.
 - **Tabela `favoritos`** (`supabase/esquema.sql`): os favoritos de cada pessoa. As regras do banco (RLS)
   só deixam cada um ver e mexer nos próprios.
-- **Função `tmdb`** (`supabase/functions/tmdb/`): o intermediário. Confere o login, guarda a chave do TMDB
+- **Função `tmdb`** (`supabase/functions/tmdb/index.ts`): o intermediário. Confere o login, guarda a chave do TMDB
   e só repassa os pedidos que o app usa.
 
 ## Configurar o Supabase (uma vez)
@@ -29,9 +29,8 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
    Nome: `TMDB_API_KEY`. Valor: a sua *Chave da API* do TMDB (themoviedb.org → Configurações → API).
 5. **Intermediário:** **Edge Functions** → **Deploy a new function** → **Via Editor**.
    - Nome da função: `tmdb`.
-   - Apague o código de exemplo e cole o conteúdo de `supabase/functions/tmdb/index.ts`.
-   - Adicione um segundo arquivo chamado `caminhos.ts` e cole o conteúdo de
-     `supabase/functions/tmdb/caminhos.ts`.
+   - O editor abre com um arquivo `index.ts` de exemplo. **Não renomeie.** Apague o código de
+     exemplo e cole todo o conteúdo de `supabase/functions/tmdb/index.ts` (é um arquivo só).
    - Clique em **Deploy function**.
    - Depois, nos detalhes da função (**Details** / **Settings**), **desligue "Verify JWT"** (ou
      "Enforce JWT verification") e salve. A própria função confere o login.
@@ -69,7 +68,7 @@ Quem já tem conta continua entrando.
    ```
    git status
    git remote add origin https://github.com/SEU-USUARIO/cinestream.git
-   git push -u origin main
+  
    ```
    O Git abre o navegador para você autorizar.
 3. No repositório: **Settings** → **Pages** → **Source: Deploy from a branch** → Branch **main**,
