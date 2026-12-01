@@ -1,8 +1,10 @@
 // Tela de login (login.html): entrar, criar conta ou pedir uma senha nova.
-import { entrar, criarConta, usuarioAtual, mensagemDeConta, pedirNovaSenha } from './conta.js?v=202612010225';
-import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js?v=202612010225';
-import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js?v=202612010225';
-import { importarFavoritos } from './favoritos-conta.js?v=202612010225';
+import {
+  entrar, criarConta, usuarioAtual, mensagemDeConta, pedirNovaSenha, desviarParaNovaSenha,
+} from './conta.js?v=202612010234';
+import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin } from './navegacao.js?v=202612010234';
+import { lerFavoritosLocais, marcarComoMigrado } from './favoritos.js?v=202612010234';
+import { importarFavoritos } from './favoritos-conta.js?v=202612010234';
 
 const form = document.getElementById('form-login');
 const abaEntrar = document.getElementById('aba-entrar');
@@ -135,7 +137,7 @@ if (!armazenamentoFunciona(armazenamento)) {
   // Sem armazenamento, o login "some" na página seguinte. Melhor avisar já.
   mostrarErro('Seu navegador está bloqueando o armazenamento deste site; não é possível manter você conectado.');
   botaoEnviar.disabled = true;
-} else {
+} else if (!desviarParaNovaSenha()) { // link do e-mail de senha? vai para nova-senha.html
   try {
     if (await usuarioAtual()) location.replace(destino); // já está logado
   } catch (erro) {

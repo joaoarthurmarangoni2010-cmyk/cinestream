@@ -3,15 +3,15 @@
 // - Filmes: o TMDB já responde numa busca só ("filmes com essa pessoa em streaming no BR").
 // - Séries: não existe essa busca pronta; conferimos as séries do ator uma a uma
 //   (no máximo 5 ao mesmo tempo).
-import { detalhesPessoa, listarTitulos, provedoresTitulo } from './api.js?v=202612010225';
-import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js?v=202612010225';
-import { situacaoStreaming, emParalelo } from './favoritos.js?v=202612010225';
-import { urlImagem } from './formatar.js?v=202612010225';
-import { iniciais } from './creditos.js?v=202612010225';
-import { seriesParaConferir, resumirBiografia } from './pessoa.js?v=202612010225';
-import { normalizar } from './tipos.js?v=202612010225';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js?v=202612010225';
-import { iniciarPagina } from './pagina.js?v=202612010225';
+import { detalhesPessoa, listarTitulos, provedoresTitulo } from './api.js?v=202612010234';
+import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js?v=202612010234';
+import { situacaoStreaming, emParalelo } from './favoritos.js?v=202612010234';
+import { urlImagem, semRepetidos } from './formatar.js?v=202612010234';
+import { iniciais } from './creditos.js?v=202612010234';
+import { seriesParaConferir, resumirBiografia } from './pessoa.js?v=202612010234';
+import { normalizar } from './tipos.js?v=202612010234';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js?v=202612010234';
+import { iniciarPagina } from './pagina.js?v=202612010234';
 
 const alvo = document.getElementById('ator');
 document.body.append(criarRodape());
@@ -70,36 +70,58 @@ function criarSecao(titulo) {
   return { secao, h2, grade, titulo };
 }
 
-function mostrarResultado(parte, itens) {
-  parte.h2.textContent = `${parte.titulo} para assistir agora (${itens.length})`;
+// "total" pode ser maior que os itens mostrados (só buscamos 3 páginas de filmes).
+// "aviso" aparece embaixo quando parte da busca falhou.
+function mostrarResultado(parte, itens, total = itens.length, aviso = '') {
+  const contagem = total > itens.length ? `mostrando ${itens.length} de ${total}` : String(itens.length);
+  parte.h2.textContent = `${parte.titulo} para assistir agora (${contagem})`;
   if (itens.length === 0) mostrarMensagem(parte.grade, NADA);
   else parte.grade.replaceChildren(...itens.map((item) => criarCartao(item)));
+  if (aviso) parte.secao.append(el('p', 'aviso', aviso));
 }
 
-// Filmes: até 3 páginas do "discover" com o ator no elenco.
+// Filmes: até 3 páginas do "discover" com o ator no elenco. Se a 1ª página
+// falhar, é erro; se uma página seguinte falhar, mostramos o que já veio.
 async function buscarFilmes(id) {
   const parametros = { ...parametrosDiscover(ESTADO_PADRAO, hojeISO()), with_cast: id };
   const primeira = await listarTitulos('filme', parametros, 1);
-  const filmes = [...primeira.results];
+  const vistos = new Set();
+  const filmes = semRepetidos(primeira.results, vistos); // o TMDB às vezes repete entre páginas
   const ultima = Math.min(primeira.total_pages, PAGINAS_DE_FILMES);
+  let aviso = '';
   for (let pagina = 2; pagina <= ultima; pagina++) {
-    filmes.push(...(await listarTitulos('filme', parametros, pagina)).results);
+    try {
+      filmes.push(...semRepetidos((await listarTitulos('filme', parametros, pagina)).results, vistos));
+    } catch (erro) {
+      console.error(erro);
+      aviso = 'Não foi possível carregar todos os filmes.';
+      break;
+    }
   }
-  return filmes;
+  return { filmes, total: primeira.total_results, aviso };
 }
 
 // Séries: confere uma a uma e fica só com as que estão em streaming por assinatura.
+// Conta as falhas: "nada disponível" só pode ser dito se a conferência funcionou.
 async function buscarSeries(creditos) {
   const candidatas = seriesParaConferir(creditos).map((s) => normalizar(s, 'serie'));
+  let falhas = 0;
+  let ultimoErro = null;
   const disponivel = await emParalelo(candidatas, 5, async (serie) => {
     try {
       return situacaoStreaming(await provedoresTitulo('serie', serie.id)).disponivel;
     } catch (erro) {
       console.error(erro);
-      return false; // se não deu para conferir, não mostramos
+      falhas++;
+      ultimoErro = erro;
+      return false;
     }
   });
-  return candidatas.filter((_, i) => disponivel[i]);
+  // Todas falharam (ex.: internet caiu): é erro, não "nada disponível".
+  if (candidatas.length > 0 && falhas === candidatas.length) throw ultimoErro;
+  const series = candidatas.filter((_, i) => disponivel[i]);
+  const aviso = falhas > 0 ? 'Algumas séries não puderam ser verificadas.' : '';
+  return { series, aviso };
 }
 
 async function carregarAtor() {
@@ -139,13 +161,17 @@ async function carregarAtor() {
 
   // As duas partes correm ao mesmo tempo; cada uma aparece quando fica pronta.
   const tarefaFilmes = buscarFilmes(id)
-    .then((lista) => mostrarResultado(filmes, lista))
+    .then(({ filmes: lista, total, aviso }) => mostrarResultado(filmes, lista, total, aviso))
     .catch((erro) => {
       console.error(erro);
       mostrarMensagem(filmes.grade, mensagemDeErro(erro));
     });
   const tarefaSeries = buscarSeries(pessoa.combined_credits)
-    .then((lista) => mostrarResultado(series, lista));
+    .then(({ series: lista, aviso }) => mostrarResultado(series, lista, lista.length, aviso))
+    .catch((erro) => {
+      console.error(erro);
+      mostrarMensagem(series.grade, mensagemDeErro(erro));
+    });
   await Promise.all([tarefaFilmes, tarefaSeries]);
 }
 

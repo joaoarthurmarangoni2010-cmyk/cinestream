@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin, configuracaoPreenchida, validarNovaSenha } from '../js/navegacao.js';
+import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin, configuracaoPreenchida, validarNovaSenha, lerRetornoDoEmail } from '../js/navegacao.js';
 
 test('destinoSeguro só aceita páginas do próprio site', () => assert.deepStrictEqual(
   ['index.html?tipo=serie', 'serie.html?id=1', 'favoritos.html', 'https://evil.com', '//evil.com',
@@ -35,3 +35,17 @@ test('validarNovaSenha', () => assert.deepStrictEqual(
 test('traduzirErroLogin: muitos pedidos', () => assert.equal(
   traduzirErroLogin({ status: 429, code: 'over_email_send_rate_limit' }),
   'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.'));
+
+test('lerRetornoDoEmail: link de recuperação válido', () => assert.deepStrictEqual(
+  lerRetornoDoEmail('#access_token=a&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery', ''),
+  { recuperacao: true, erro: false }));
+
+test('lerRetornoDoEmail: link vencido ou já usado (no # ou no ?)', () => {
+  assert.deepStrictEqual(lerRetornoDoEmail('#error=access_denied&error_code=otp_expired&error_description=x', ''), { recuperacao: false, erro: true });
+  assert.deepStrictEqual(lerRetornoDoEmail('', '?error=access_denied&error_code=otp_expired'), { recuperacao: false, erro: true });
+});
+
+test('lerRetornoDoEmail: nada de e-mail, ou outro tipo de link', () => {
+  assert.deepStrictEqual(lerRetornoDoEmail('', ''), { recuperacao: false, erro: false });
+  assert.deepStrictEqual(lerRetornoDoEmail('#access_token=a&type=signup', '?v=1'), { recuperacao: false, erro: false });
+});

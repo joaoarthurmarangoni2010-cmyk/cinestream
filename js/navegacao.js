@@ -29,6 +29,18 @@ export function configuracaoPreenchida(url, chave) {
   return Boolean(url) && Boolean(chave) && !url.startsWith('COLE_') && !chave.startsWith('COLE_');
 }
 
+// O link do e-mail "Esqueci minha senha" volta para o site com informações no
+// endereço: "#...&type=recovery" quando deu certo, ou "error_code=..." quando o
+// link venceu/já foi usado. Lemos isso ANTES da biblioteca do Supabase, porque
+// ela apaga essas informações do endereço ao processar o link.
+export function lerRetornoDoEmail(hash, busca) {
+  const doHash = new URLSearchParams((hash ?? '').replace(/^#/, ''));
+  const daBusca = new URLSearchParams(busca ?? '');
+  const erro = doHash.has('error_code') || doHash.has('error') || daBusca.has('error_code') || daBusca.has('error');
+  const recuperacao = !erro && doHash.get('type') === 'recovery' && doHash.has('access_token');
+  return { recuperacao, erro };
+}
+
 // Senha nova (tela "nova-senha.html"): '' se está tudo certo, ou o motivo.
 export function validarNovaSenha(senha, confirmacao) {
   if (senha.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';

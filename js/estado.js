@@ -3,7 +3,7 @@
 // da página de um filme, ou recarregar a página, mantenha tudo como estava.
 // Nada aqui mexe na página, por isso tem testes no Node.
 
-import { TIPOS, tipoValido } from './tipos.js?v=202612010225';
+import { TIPOS, tipoValido } from './tipos.js?v=202612010234';
 
 const ORDENS = ['popularidade', 'avaliacao', 'recentes'];
 

@@ -1,16 +1,16 @@
 // Página de detalhes de um filme OU de uma série. filme.html e serie.html
 // usam este mesmo código, só dizendo qual tipo são: iniciarDetalhes('filme').
-import { detalhesTitulo } from './api.js?v=202612010225';
+import { detalhesTitulo } from './api.js?v=202612010234';
 import {
   urlImagem, formatarNota, formatarDuracao, agruparProvedores, formatarTemporadas, situacaoSerie,
-} from './formatar.js?v=202612010225';
+} from './formatar.js?v=202612010234';
 import {
   criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, deveVoltarNoHistorico,
   criarBotaoFavorito, atualizarCoracoes,
-} from './ui.js?v=202612010225';
-import { iniciarPagina } from './pagina.js?v=202612010225';
-import { escolherTrailer, resumirEquipe, elencoPrincipal, iniciais } from './creditos.js?v=202612010225';
-import { criarBotaoTrailer } from './trailer.js?v=202612010225';
+} from './ui.js?v=202612010234';
+import { iniciarPagina } from './pagina.js?v=202612010234';
+import { escolherTrailer, resumirEquipe, elencoPrincipal, iniciais } from './creditos.js?v=202612010234';
+import { criarBotaoTrailer } from './trailer.js?v=202612010234';
 
 const NAO_ENCONTRADO = { filme: 'Filme não encontrado.', serie: 'Série não encontrada.' };
 

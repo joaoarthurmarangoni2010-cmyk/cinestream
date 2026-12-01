@@ -4,7 +4,7 @@
 // Antes das contas, os favoritos ficavam no navegador (localStorage). As funções
 // "Locais" abaixo só servem para levar esses favoritos antigos para a conta.
 
-import { tipoValido } from './tipos.js?v=202612010225';
+import { tipoValido } from './tipos.js?v=202612010234';
 
 export const CHAVE = 'cinestream:favoritos:v1'; // onde os favoritos antigos ficavam
 

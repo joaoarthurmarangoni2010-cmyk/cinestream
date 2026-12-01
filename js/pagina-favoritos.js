@@ -2,12 +2,12 @@
 // 1) Busca os favoritos da conta e mostra os cartões.
 // 2) Depois pergunta ao TMDB, filme por filme (no máximo 5 de cada vez),
 //    se cada um ainda está em streaming, e preenche a linha embaixo do cartão.
-import { provedoresTitulo } from './api.js?v=202612010225';
-import { situacaoStreaming, emParalelo } from './favoritos.js?v=202612010225';
-import { carregarFavoritos } from './favoritos-conta.js?v=202612010225';
-import { urlImagem } from './formatar.js?v=202612010225';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao } from './ui.js?v=202612010225';
-import { iniciarPagina } from './pagina.js?v=202612010225';
+import { provedoresTitulo } from './api.js?v=202612010234';
+import { situacaoStreaming, emParalelo } from './favoritos.js?v=202612010234';
+import { carregarFavoritos } from './favoritos-conta.js?v=202612010234';
+import { urlImagem } from './formatar.js?v=202612010234';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao } from './ui.js?v=202612010234';
+import { iniciarPagina } from './pagina.js?v=202612010234';
 
 const grade = document.getElementById('grade');
 const titulo = document.getElementById('titulo-favoritos');

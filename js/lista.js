@@ -2,15 +2,15 @@
 // A página mostra filmes OU séries (?tipo=serie) e tem dois modos, decididos pela URL:
 //   - listagem: títulos em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
-import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js?v=202612010225';
+import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js?v=202612010234';
 import {
   ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero, hojeISO,
-} from './estado.js?v=202612010225';
-import { urlImagem, semRepetidos } from './formatar.js?v=202612010225';
+} from './estado.js?v=202612010234';
+import { urlImagem, semRepetidos } from './formatar.js?v=202612010234';
 import {
   criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes,
-} from './ui.js?v=202612010225';
-import { iniciarPagina } from './pagina.js?v=202612010225';
+} from './ui.js?v=202612010234';
+import { iniciarPagina } from './pagina.js?v=202612010234';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros-dinamicos'); // serviços, gênero, ordem

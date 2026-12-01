@@ -3,12 +3,28 @@
 // A biblioteca do Supabase é baixada de um link (esm.sh), sem npm. Ela só é
 // carregada na primeira vez que alguém precisa dela (import() dentro da função):
 // assim os outros arquivos continuam podendo ser testados no Node.
-import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010225';
-import { configuracaoPreenchida } from './navegacao.js?v=202612010225';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './supabase-config.js?v=202612010234';
+import { configuracaoPreenchida, lerRetornoDoEmail } from './navegacao.js?v=202612010234';
 
 // Versão fixa: assim o site não muda sozinho quando sair uma versão nova da biblioteca.
 const BIBLIOTECA = 'https://esm.sh/@supabase/supabase-js@2.120.0';
 let cliente = null;
+
+// Informações do link do e-mail "Esqueci minha senha", lidas assim que este
+// arquivo carrega — ANTES de a biblioteca do Supabase apagá-las do endereço.
+const RETORNO_DO_EMAIL = lerRetornoDoEmail(globalThis.location?.hash, globalThis.location?.search);
+
+export function retornoDoEmail() {
+  return RETORNO_DO_EMAIL;
+}
+
+// Se o link do e-mail abriu outra página (ex.: a tela inicial), leva para
+// nova-senha.html mantendo as informações do link. Devolve true se desviou.
+export function desviarParaNovaSenha() {
+  if (!RETORNO_DO_EMAIL.recuperacao && !RETORNO_DO_EMAIL.erro) return false;
+  location.replace(`nova-senha.html${location.search}${location.hash}`);
+  return true;
+}
 
 // Erro com código, para as páginas mostrarem a mensagem certa.
 export class ErroConta extends Error {
@@ -84,7 +100,10 @@ export async function pedirNovaSenha(email) {
 
 // Quem abriu o link do e-mail ganha uma sessão temporária: com ela, dá para
 // gravar a senha nova. A biblioteca lê o link sozinha ao iniciar.
+// Só vale se a pessoa CHEGOU pelo link: estar logado não basta (senão quem
+// estivesse logado poderia trocar a senha sem o e-mail).
 export async function temSessaoDeRecuperacao() {
+  if (!RETORNO_DO_EMAIL.recuperacao) return false;
   return (await usuarioAtual()) !== null;
 }
 

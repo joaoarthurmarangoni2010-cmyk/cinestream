@@ -1,7 +1,7 @@
 // Começo comum de todas as páginas do app (menos login.html):
 // exige login e coloca no cabeçalho o e-mail da pessoa e o botão "Sair".
-import { usuarioAtual, sair, irParaLogin, mensagemDeConta } from './conta.js?v=202612010225';
-import { carregarFavoritos } from './favoritos-conta.js?v=202612010225';
+import { usuarioAtual, sair, irParaLogin, mensagemDeConta, desviarParaNovaSenha } from './conta.js?v=202612010234';
+import { carregarFavoritos } from './favoritos-conta.js?v=202612010234';
 
 // Página parada com uma explicação (sem isso ela ficaria em branco).
 function pararComMensagem(texto) {
@@ -13,6 +13,8 @@ function pararComMensagem(texto) {
 }
 
 export async function iniciarPagina() {
+  // Chegou aqui pelo link do e-mail de senha? Vai para a página certa.
+  if (desviarParaNovaSenha()) return new Promise(() => {});
   let usuario;
   try {
     usuario = await usuarioAtual();

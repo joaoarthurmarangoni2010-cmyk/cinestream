@@ -49,6 +49,7 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
    - **Site URL:** `https://SEU-USUARIO.github.io/cinestream/` → **Save**.
    - **Redirect URLs** → **Add URL**, uma de cada vez:
      `https://SEU-USUARIO.github.io/cinestream/nova-senha.html` e `http://127.0.0.1:5500/nova-senha.html`.
+     (Se o link do e-mail cair em outra página do site, o site leva para `nova-senha.html` sozinho.)
    - Opcional: **Authentication** → **Emails** → **Reset Password** para traduzir o texto do e-mail.
    - Limite: o e-mail embutido do Supabase só entrega para e-mails da **equipe do projeto** e poucos por hora.
      Para todas as pessoas receberem, configure um serviço de e-mail em **Authentication** → **Emails** → **SMTP Settings**.
@@ -91,6 +92,9 @@ Com o Supabase configurado, abra `index.html` no VS Code e escolha **Open with L
 (`http://127.0.0.1:5500`). Você vai cair na tela de login.
 
 ## Antes de publicar uma mudança
+
+Se `supabase/functions/tmdb/index.ts` mudou, cole o arquivo de novo no Supabase (**Edge Functions** → `tmdb` →
+**Code**), clique em **Deploy** e confira se **Verify JWT** continua desligado.
 
 Rode `npm run versao` e faça commit de tudo. O comando atualiza a marca `?v=...` nos endereços dos
 arquivos, para o navegador de quem já visitou o site baixar a versão nova inteira (sem misturar com a antiga).

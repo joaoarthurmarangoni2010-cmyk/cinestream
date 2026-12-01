@@ -1,8 +1,8 @@
 // Página aberta pelo link do e-mail "Esqueci minha senha" (nova-senha.html).
 // A biblioteca do Supabase lê o link sozinha e cria uma sessão temporária;
 // com ela, a pessoa grava a senha nova e já entra no site.
-import { temSessaoDeRecuperacao, definirNovaSenha, mensagemDeConta } from './conta.js?v=202612010225';
-import { validarNovaSenha, traduzirErroLogin } from './navegacao.js?v=202612010225';
+import { temSessaoDeRecuperacao, definirNovaSenha, mensagemDeConta, retornoDoEmail } from './conta.js?v=202612010234';
+import { validarNovaSenha, traduzirErroLogin } from './navegacao.js?v=202612010234';
 
 const carregando = document.getElementById('carregando');
 const form = document.getElementById('form-senha');
@@ -45,9 +45,14 @@ form.addEventListener('submit', async (evento) => {
   }
 });
 
-// Ao abrir: o link ainda vale?
+// Ao abrir: a pessoa veio pelo link do e-mail? O link ainda vale?
+const retorno = retornoDoEmail();
 try {
-  if (await temSessaoDeRecuperacao()) {
+  if (retorno.erro) {
+    mostrarProblema('Este link expirou ou já foi usado. Peça um novo na tela de login.');
+  } else if (!retorno.recuperacao) {
+    mostrarProblema('Esta página só funciona pelo link enviado por e-mail. Peça um na tela de login, em "Esqueci minha senha".');
+  } else if (await temSessaoDeRecuperacao()) {
     carregando.hidden = true;
     form.hidden = false;
     form.elements.senha.focus();
