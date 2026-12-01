@@ -1,4 +1,4 @@
-// Lógica da página de lista (index.html).
+// Lógica do catálogo (catalogo.html).
 // A página mostra filmes OU séries (?tipo=serie) e tem dois modos, decididos pela URL:
 //   - listagem: títulos em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
@@ -46,7 +46,7 @@ function hojeISO() {
 function irPara(estado, { novaEntrada }) {
   const query = estadoParaQuery(estado);
   if (query === location.search) return; // nada mudou: não duplica o histórico
-  const url = 'index.html' + query;
+  const url = 'catalogo.html' + query;
   if (novaEntrada) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
 }

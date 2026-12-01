@@ -59,8 +59,9 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   flex: 0 1 520px;
   justify-content: flex-end;
 }
-.link-favoritos { text-decoration: none; font-weight: 600; white-space: nowrap; }
-.link-favoritos:hover { text-decoration: underline; }
+.link-favoritos, .link-nav { text-decoration: none; font-weight: 600; white-space: nowrap; }
+.link-favoritos:hover, .link-nav:hover { text-decoration: underline; }
+[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .busca { flex: 0 1 320px; }
 .busca input { width: 100%; background: rgba(13, 11, 26, 0.55); border-color: transparent; }
 

@@ -25,7 +25,7 @@ function el(tag, classe, texto) {
 // o link segue normalmente para a lista.
 function criarVoltar(tipo) {
   const link = el('a', 'voltar', '← Voltar');
-  link.href = tipo === 'serie' ? 'index.html?tipo=serie' : 'index.html'; // volta para a lista do mesmo tipo
+  link.href = tipo === 'serie' ? 'catalogo.html?tipo=serie' : 'catalogo.html'; // volta para o catálogo do mesmo tipo
   link.addEventListener('click', (evento) => {
     if (deveVoltarNoHistorico(history.length, document.referrer, location.origin)) {
       evento.preventDefault();
