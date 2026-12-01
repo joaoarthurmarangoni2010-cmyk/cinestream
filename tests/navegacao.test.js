@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin, configuracaoPreenchida } from '../js/navegacao.js';
+import { destinoSeguro, armazenamentoFunciona, traduzirErroLogin, configuracaoPreenchida, validarNovaSenha } from '../js/navegacao.js';
 
 test('destinoSeguro só aceita páginas do próprio site', () => assert.deepStrictEqual(
   ['index.html?tipo=serie', 'serie.html?id=1', 'favoritos.html', 'https://evil.com', '//evil.com',
@@ -27,3 +27,11 @@ test('configuracaoPreenchida', () => {
   assert.equal(configuracaoPreenchida('', 'x'), false);
   assert.equal(configuracaoPreenchida('https://abc.supabase.co', 'sb_publishable_123'), true);
 });
+
+test('validarNovaSenha', () => assert.deepStrictEqual(
+  [validarNovaSenha('1234567', '1234567'), validarNovaSenha('12345678', '12345679'), validarNovaSenha('12345678', '12345678')],
+  ['A senha precisa ter pelo menos 8 caracteres.', 'As senhas não são iguais.', '']));
+
+test('traduzirErroLogin: muitos pedidos', () => assert.equal(
+  traduzirErroLogin({ status: 429, code: 'over_email_send_rate_limit' }),
+  'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.'));

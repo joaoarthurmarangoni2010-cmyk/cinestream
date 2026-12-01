@@ -107,7 +107,11 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
 .caixa-login input { width: 100%; }
 .botao-principal { width: 100%; background: var(--gradiente); border: 0; font-weight: 600; padding: 0.7rem; }
 .erro-login { color: #ff8fb8; margin: 1rem 0 0; font-size: 0.9rem; }
-.erro-login[hidden], .migracao[hidden], .abas-login[hidden] { display: none; }
+.erro-login[hidden], .migracao[hidden], .abas-login[hidden], .aviso-login[hidden], .caixa-login label[hidden] { display: none; }
+.aviso-login { margin: 1rem 0 0; font-size: 0.9rem; color: var(--texto); background: rgba(47, 128, 237, 0.15); border-radius: 6px; padding: 0.6rem 0.75rem; }
+.link-simples { display: block; margin: 1rem auto 0; background: transparent; border: 0; color: var(--texto-fraco); text-decoration: underline; padding: 0.25rem; }
+.link-simples:hover { color: var(--texto); }
+.link-simples[hidden] { display: none; }
 .migracao { margin-top: 1.25rem; display: grid; gap: 0.5rem; }
 .migracao p { margin: 0 0 0.5rem; }
 

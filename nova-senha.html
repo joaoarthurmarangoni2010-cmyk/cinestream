@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova senha – CineStream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pagina-login">
+  <main class="caixa-login">
+    <h1 class="marca">CineStream</h1>
+    <p id="carregando">Conferindo o link...</p>
+
+    <!-- Aparece se o link do e-mail ainda vale. -->
+    <form id="form-senha" novalidate hidden>
+      <label class="campo">
+        <span>Nova senha</span>
+        <input type="password" name="senha" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label class="campo">
+        <span>Confirmar senha</span>
+        <input type="password" name="confirmacao" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button type="submit" id="botao-salvar" class="botao-principal">Salvar senha nova</button>
+      <p id="erro-senha" class="erro-login" role="alert" hidden></p>
+    </form>
+
+    <!-- Aparece se o link venceu, já foi usado ou deu algum problema. -->
+    <p id="link-invalido" class="erro-login" role="alert" hidden></p>
+    <a id="ir-login" class="link-simples" href="login.html" hidden>Ir para a tela de login</a>
+  </main>
+
+  <script type="module" src="js/nova-senha.js"></script>
+</body>
+</html>

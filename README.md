@@ -45,6 +45,13 @@ acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitH
 
    Cole as duas em `js/supabase-config.js` e **faça commit desse arquivo** (o site publicado precisa dele).
    **Nunca** use a chave `secret` / `service_role` no site.
+7. **"Esqueci minha senha":** **Authentication** → **URL Configuration**.
+   - **Site URL:** `https://SEU-USUARIO.github.io/cinestream/` → **Save**.
+   - **Redirect URLs** → **Add URL**, uma de cada vez:
+     `https://SEU-USUARIO.github.io/cinestream/nova-senha.html` e `http://127.0.0.1:5500/nova-senha.html`.
+   - Opcional: **Authentication** → **Emails** → **Reset Password** para traduzir o texto do e-mail.
+   - Limite: o e-mail embutido do Supabase só entrega para e-mails da **equipe do projeto** e poucos por hora.
+     Para todas as pessoas receberem, configure um serviço de e-mail em **Authentication** → **Emails** → **SMTP Settings**.
 
 ### Se algo não funcionar
 

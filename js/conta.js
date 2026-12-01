@@ -72,6 +72,27 @@ export async function criarConta(email, senha) {
   if (!data.session) throw new Error('confirmacao-de-email-ligada');
 }
 
+// "Esqueci minha senha": o Supabase manda um e-mail com um link para
+// nova-senha.html (no mesmo endereço em que o site está aberto agora).
+export async function pedirNovaSenha(email) {
+  const supabase = await obterCliente();
+  const redirectTo = new URL('nova-senha.html', location.href).href;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) throw error;
+}
+
+// Quem abriu o link do e-mail ganha uma sessão temporária: com ela, dá para
+// gravar a senha nova. A biblioteca lê o link sozinha ao iniciar.
+export async function temSessaoDeRecuperacao() {
+  return (await usuarioAtual()) !== null;
+}
+
+export async function definirNovaSenha(senha) {
+  const supabase = await obterCliente();
+  const { error } = await supabase.auth.updateUser({ password: senha });
+  if (error) throw error;
+}
+
 // Sai só NESTE navegador ("local"): os outros aparelhos da pessoa continuam logados.
 // Mesmo se a internet falhar, o login guardado aqui é apagado.
 export async function sair() {

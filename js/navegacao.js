@@ -29,9 +29,18 @@ export function configuracaoPreenchida(url, chave) {
   return Boolean(url) && Boolean(chave) && !url.startsWith('COLE_') && !chave.startsWith('COLE_');
 }
 
+// Senha nova (tela "nova-senha.html"): '' se está tudo certo, ou o motivo.
+export function validarNovaSenha(senha, confirmacao) {
+  if (senha.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (senha !== confirmacao) return 'As senhas não são iguais.';
+  return '';
+}
+
 // Mensagens de erro do Supabase, em português.
 export function traduzirErroLogin(erro) {
   if (erro instanceof TypeError) return 'Não foi possível conectar. Verifique sua internet.';
+  // O Supabase limita quantos e-mails/tentativas podem ser feitos por hora.
+  if (erro?.status === 429) return 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.';
   const codigo = erro?.code;
   const mensagem = String(erro?.message ?? '').toLowerCase();
   if (codigo === 'invalid_credentials') return 'E-mail ou senha incorretos.';
