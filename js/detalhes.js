@@ -9,6 +9,8 @@ import {
   criarBotaoFavorito, atualizarCoracoes,
 } from './ui.js';
 import { iniciarPagina } from './pagina.js';
+import { escolherTrailer, resumirEquipe, elencoPrincipal, iniciais } from './creditos.js';
+import { criarBotaoTrailer } from './trailer.js';
 
 const NAO_ENCONTRADO = { filme: 'Filme não encontrado.', serie: 'Série não encontrada.' };
 
@@ -63,6 +65,66 @@ function criarOndeAssistir(dadosBR) {
   return secao;
 }
 
+// Elenco: fileira com foto (ou iniciais), nome e personagem. Sem elenco, nada.
+function criarElenco(titulo) {
+  const atores = elencoPrincipal(titulo);
+  if (atores.length === 0) return null;
+  const secao = el('section', 'secao-creditos');
+  secao.append(el('h2', '', 'Elenco'));
+  const fileira = el('div', 'elenco');
+  for (const ator of atores) {
+    const item = el('div', 'ator');
+    const foto = urlImagem(ator.foto_path, 'w185');
+    if (foto) {
+      const img = document.createElement('img');
+      img.src = foto;
+      img.alt = '';
+      img.loading = 'lazy';
+      item.append(img);
+    } else {
+      item.append(el('span', 'sem-foto', iniciais(ator.nome)));
+    }
+    item.append(el('strong', '', ator.nome));
+    if (ator.personagem) item.append(el('span', 'personagem', ator.personagem));
+    fileira.append(item);
+  }
+  secao.append(fileira);
+  return secao;
+}
+
+// Equipe: "Direção: Fulano, Beltrano" etc. Produtoras com logo quando houver.
+function criarEquipe(titulo) {
+  const grupos = resumirEquipe(titulo);
+  if (grupos.length === 0) return null;
+  const secao = el('section', 'secao-creditos');
+  secao.append(el('h2', '', 'Equipe'));
+  const lista = el('dl', 'equipe');
+  for (const grupo of grupos) {
+    lista.append(el('dt', '', grupo.rotulo));
+    const dd = el('dd');
+    if (grupo.logos) {
+      for (const empresa of grupo.logos) {
+        const logo = urlImagem(empresa.logo_path, 'w92');
+        if (logo) {
+          const img = document.createElement('img');
+          img.src = logo;
+          img.alt = empresa.nome;
+          img.title = empresa.nome;
+          img.className = 'logo-produtora';
+          dd.append(img);
+        } else {
+          dd.append(el('span', 'produtora-sem-logo', empresa.nome));
+        }
+      }
+    } else {
+      dd.textContent = grupo.nomes.join(', ');
+    }
+    lista.append(dd);
+  }
+  secao.append(lista);
+  return secao;
+}
+
 // A linha de informações é a única parte que muda entre filme e série:
 // filme → "2h 15min · Ação, Drama"; série → "5 temporadas · 62 episódios · Drama".
 function linhaDeInformacoes(titulo) {
@@ -94,9 +156,11 @@ function mostrarTitulo(alvo, titulo) {
   const ano = titulo.release_date ? titulo.release_date.slice(0, 4) : '';
   if (ano) h1.append(el('span', 'ano', ` (${ano})`));
 
-  // Título e coração lado a lado.
+  // Título, coração e (se houver) o botão do trailer lado a lado.
   const linhaTitulo = el('div', 'linha-titulo');
   linhaTitulo.append(h1, criarBotaoFavorito(titulo));
+  const trailer = escolherTrailer(titulo.videos?.results);
+  if (trailer) linhaTitulo.append(criarBotaoTrailer(trailer, titulo.title, '▶ Assistir trailer'));
   info.append(linhaTitulo, el('p', 'meta', linhaDeInformacoes(titulo)));
 
   // Só séries têm situação ("Em andamento", "Finalizada"...).
@@ -110,7 +174,9 @@ function mostrarTitulo(alvo, titulo) {
     criarOndeAssistir(titulo['watch/providers']?.results?.BR),
   );
   topo.append(capa, info);
-  alvo.replaceChildren(criarVoltar(titulo.tipo), topo);
+  // Elenco e equipe ficam abaixo do bloco principal (só aparecem se tiverem dados).
+  const creditos = [criarElenco(titulo), criarEquipe(titulo)].filter(Boolean);
+  alvo.replaceChildren(criarVoltar(titulo.tipo), topo, ...creditos);
 }
 
 export async function iniciarDetalhes(tipo) {
