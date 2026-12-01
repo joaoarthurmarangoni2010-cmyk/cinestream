@@ -73,7 +73,8 @@ function criarElenco(titulo) {
   secao.append(el('h2', '', 'Elenco'));
   const fileira = el('div', 'elenco');
   for (const ator of atores) {
-    const item = el('div', 'ator');
+    const item = el('a', 'ator');
+    item.href = `ator.html?id=${ator.id}`;
     const foto = urlImagem(ator.foto_path, 'w185');
     if (foto) {
       const img = document.createElement('img');

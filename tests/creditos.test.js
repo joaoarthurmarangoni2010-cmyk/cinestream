@@ -43,9 +43,9 @@ test('resumirEquipe série: criação e produtor executivo, grupos vazios somem'
 test('resumirEquipe sem dados', () => assert.deepStrictEqual(resumirEquipe({ tipo: 'filme' }), []));
 
 test('elencoPrincipal limita a 10 e renomeia campos', () => {
-  const cast = Array.from({ length: 12 }, (_, i) => ({ name: `Ator ${i}`, character: `P${i}`, profile_path: i ? `/f${i}.jpg` : null }));
+  const cast = Array.from({ length: 12 }, (_, i) => ({ id: 100 + i, name: `Ator ${i}`, character: `P${i}`, profile_path: i ? `/f${i}.jpg` : null }));
   const r = elencoPrincipal({ credits: { cast } });
-  assert.deepStrictEqual([r.length, r[0], r[9].nome], [10, { nome: 'Ator 0', personagem: 'P0', foto_path: null }, 'Ator 9']);
+  assert.deepStrictEqual([r.length, r[0], r[9].nome], [10, { id: 100, nome: 'Ator 0', personagem: 'P0', foto_path: null }, 'Ator 9']);
   assert.deepStrictEqual(elencoPrincipal({}), []);
 });
 

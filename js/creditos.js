@@ -66,6 +66,7 @@ const LIMITE_ELENCO = 10;
 // Os principais atores (o TMDB já manda na ordem de importância).
 export function elencoPrincipal(titulo) {
   return (titulo.credits?.cast ?? []).slice(0, LIMITE_ELENCO).map((ator) => ({
+    id: ator.id,
     nome: ator.name,
     personagem: ator.character,
     foto_path: ator.profile_path,

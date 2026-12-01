@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ator – CineStream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <a class="marca" href="index.html">CineStream</a>
+    <nav class="acoes-cabecalho">
+      <div class="conta-cabecalho"></div>
+      <a class="link-nav" href="index.html">Início</a>
+      <a class="link-nav" href="catalogo.html">Catálogo</a>
+      <a class="link-favoritos" href="favoritos.html">♥ Meus favoritos</a>
+      <!-- Sem JavaScript especial: o envio leva para catalogo.html?busca=... -->
+      <form class="busca" action="catalogo.html" method="get" role="search">
+        <input type="search" name="busca" placeholder="Buscar filme..." aria-label="Buscar filme">
+      </form>
+    </nav>
+  </header>
+
+  <main id="ator" class="pagina-ator"></main>
+
+  <script type="module" src="js/ator.js"></script>
+</body>
+</html>

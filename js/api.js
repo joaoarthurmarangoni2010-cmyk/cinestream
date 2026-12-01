@@ -123,6 +123,12 @@ export async function provedoresTitulo(tipo, id) {
   return dados.results?.BR;
 }
 
+// Dados de uma pessoa (foto, biografia) e todas as participações dela.
+// "idioma" troca o pt-BR padrão — usado quando a biografia não existe em português.
+export function detalhesPessoa(id, idioma) {
+  return buscarTMDB(`/person/${id}`, { append_to_response: 'combined_credits', language: idioma });
+}
+
 // Gêneros (de filme ou de série — são listas diferentes), em português.
 export async function listarGeneros(tipo) {
   const dados = await buscarTMDB(`/genre/${TIPOS[tipo].caminho}/list`);

@@ -22,6 +22,7 @@ const PERMITIDOS: RegExp[] = [
   /^\/(movie|tv)\/\d+(\/watch\/providers)?$/,     // detalhes e "onde assistir"
   /^\/watch\/providers\/(movie|tv)$/,           // lista de serviços
   /^\/genre\/(movie|tv)\/list$/,                // gêneros
+  /^\/person\/\d+$/,                            // página do ator
 ];
 
 export function caminhoPermitido(caminho: string): boolean {

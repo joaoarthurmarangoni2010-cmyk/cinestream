@@ -23,3 +23,8 @@ test('montarUrlTmdb põe a chave do servidor por último', () => {
     [u.origin + u.pathname, u.searchParams.get('page'), u.searchParams.getAll('api_key')],
     ['https://api.themoviedb.org/3/discover/movie', '2', ['SEGREDO']]);
 });
+
+test('caminhoPermitido aceita pessoas, só pelo id', () => {
+  assert.equal(caminhoPermitido('/person/6384'), true);
+  for (const c of ['/person/abc', '/person/6384/images', '/person/popular']) assert.equal(caminhoPermitido(c), false, c);
+});

@@ -438,7 +438,21 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   overflow-x: auto;
   padding-bottom: 0.5rem;
 }
-.ator { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; }
+.ator { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; text-decoration: none; }
+.ator:hover strong { text-decoration: underline; }
+
+/* ===== Página do ator ===== */
+.pagina-ator { max-width: 1200px; margin: 0 auto; padding: 1.5rem 2rem; }
+.topo-ator { display: grid; grid-template-columns: 160px 1fr; gap: 1.5rem; align-items: start; margin-bottom: 1rem; }
+.topo-ator img, .topo-ator .sem-foto {
+  width: 160px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--raio);
+}
+.topo-ator .sem-foto { display: grid; place-items: center; font-size: 2.4rem; font-weight: 700; background: var(--gradiente); opacity: 0.7; }
+.topo-ator h1 { margin: 0 0 0.5rem; }
+.biografia { margin: 0; max-width: 70ch; color: var(--texto-fraco); white-space: pre-line; }
+.ler-mais { background: transparent; border: 0; padding: 0; color: var(--azul); text-decoration: underline; }
+.secao-ator h2 { font-size: 1.2rem; margin: 2rem 0 1rem; }
+.grade-ator { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.25rem; }
 .ator img, .ator .sem-foto {
   width: 120px;
   aspect-ratio: 2 / 3;
@@ -483,6 +497,9 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
   .detalhes { padding: 1rem; }
   .pagina-favoritos { padding: 1rem; }
   .pagina-inicio { padding: 1rem; }
+  .pagina-ator { padding: 1rem; }
+  .topo-ator { grid-template-columns: 110px 1fr; }
+  .topo-ator img, .topo-ator .sem-foto { width: 110px; }
   .top5 { grid-template-columns: repeat(2, 1fr); }
   .topo-filme { grid-template-columns: 1fr; padding: 1rem; }
   .topo-filme .poster { max-width: 200px; }
