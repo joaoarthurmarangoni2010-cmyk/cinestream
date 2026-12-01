@@ -6,7 +6,7 @@ Cada pessoa entra com a própria conta e guarda seus favoritos.
 Feito com HTML, CSS e JavaScript puro (sem frameworks, sem etapa de build). Contas, favoritos e o
 acesso ao TMDB passam pelo [Supabase](https://supabase.com). O site fica no GitHub Pages.
 
-**Site publicado:** _(preenchido depois da publicação)_
+**Site publicado:** https://joaoarthurmarangoni2010-cmyk.github.io/cinestream/
 
 ## Como as peças se encaixam
 
