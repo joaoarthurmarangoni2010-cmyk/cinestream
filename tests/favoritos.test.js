@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHAVE, lerFavoritosLocais, marcarComoMigrado, paraLinhaDoBanco, daLinhaDoBanco, chaveFavorito, erroDeAutorizacao,
+  CHAVE, lerFavoritosLocais, marcarComoMigrado, paraLinhaDoBanco, daLinhaDoBanco, chaveFavorito, erroDeAutorizacao, jaExistia,
   situacaoStreaming, emParalelo,
 } from '../js/favoritos.js';
 
@@ -95,3 +95,6 @@ test('erroDeAutorizacao reconhece login vencido ou sem permissão', () => assert
   [{ code: '42501' }, { code: 'PGRST301' }, { code: 'PGRST303' }, { code: '23505' }, { message: 'Failed to fetch' }, null]
     .map((e) => erroDeAutorizacao(e)),
   [true, true, true, false, false, false]));
+
+test('jaExistia reconhece "esse favorito já existe" (outra aba favoritou antes)', () =>
+  assert.deepStrictEqual([jaExistia({ code: '23505' }), jaExistia({ code: '42501' }), jaExistia(null)], [true, false, false]));

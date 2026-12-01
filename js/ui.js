@@ -1,11 +1,11 @@
 // Pedaços de página usados pelas duas telas.
 // Sempre usamos textContent (e não innerHTML) com dados da API,
 // para que um título com "<" ou ">" nunca vire HTML.
-import { urlImagem, formatarNota } from './formatar.js';
+import { urlImagem, formatarNota } from './formatar.js?v=202612010225';
 import {
   ehFavorito, alternarFavorito, carregarFavoritos, favoritosCarregados,
-} from './favoritos-conta.js';
-import { linkDetalhes, tipoValido } from './tipos.js';
+} from './favoritos-conta.js?v=202612010225';
+import { linkDetalhes, tipoValido } from './tipos.js?v=202612010225';
 
 // Cartão de filme ou série: um contêiner com o link (pôster, título, nota) e,
 // AO LADO do link (nunca dentro), o botão de favorito. Se o botão ficasse
@@ -62,10 +62,10 @@ export function criarBotaoFavorito(filme, aoMudar) {
   pintarCoracao(botao, ehFavorito(tipo, filme.id));
 
   // Os favoritos da conta não carregaram (internet caiu): coração desligado.
+  // Ele volta a funcionar se atualizarCoracoes() conseguir carregar depois.
   if (!favoritosCarregados()) {
     botao.disabled = true;
     botao.title = 'Não foi possível carregar seus favoritos';
-    return botao;
   }
 
   botao.addEventListener('click', async () => {
@@ -95,6 +95,7 @@ export async function atualizarCoracoes(raiz = document) {
   }
   for (const botao of raiz.querySelectorAll('[data-favorito-id]')) {
     const [tipo, id] = botao.dataset.favoritoId.split(':');
+    botao.disabled = false; // os favoritos carregaram: religa quem estava desligado
     pintarCoracao(botao, ehFavorito(tipo, Number(id)));
   }
 }

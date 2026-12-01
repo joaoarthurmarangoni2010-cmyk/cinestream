@@ -1,8 +1,8 @@
 // Página aberta pelo link do e-mail "Esqueci minha senha" (nova-senha.html).
 // A biblioteca do Supabase lê o link sozinha e cria uma sessão temporária;
 // com ela, a pessoa grava a senha nova e já entra no site.
-import { temSessaoDeRecuperacao, definirNovaSenha, mensagemDeConta } from './conta.js';
-import { validarNovaSenha, traduzirErroLogin } from './navegacao.js';
+import { temSessaoDeRecuperacao, definirNovaSenha, mensagemDeConta } from './conta.js?v=202612010225';
+import { validarNovaSenha, traduzirErroLogin } from './navegacao.js?v=202612010225';
 
 const carregando = document.getElementById('carregando');
 const form = document.getElementById('form-senha');

@@ -4,7 +4,7 @@
 // Antes das contas, os favoritos ficavam no navegador (localStorage). As funções
 // "Locais" abaixo só servem para levar esses favoritos antigos para a conta.
 
-import { tipoValido } from './tipos.js';
+import { tipoValido } from './tipos.js?v=202612010225';
 
 export const CHAVE = 'cinestream:favoritos:v1'; // onde os favoritos antigos ficavam
 
@@ -63,6 +63,12 @@ export function chaveFavorito(tipo, id) {
 // PostgREST: 42501 = sem permissão; PGRST301/PGRST303 = token inválido ou vencido.)
 export function erroDeAutorizacao(erro) {
   return ['42501', 'PGRST301', 'PGRST303'].includes(erro?.code);
+}
+
+// O banco recusou porque esse favorito JÁ EXISTE (código 23505)? Acontece quando
+// outra aba aberta favoritou o mesmo título antes: para quem clicou, é sucesso.
+export function jaExistia(erro) {
+  return erro?.code === '23505';
 }
 
 // Item do app → linha da tabela "favoritos" (user_id e data o banco preenche).

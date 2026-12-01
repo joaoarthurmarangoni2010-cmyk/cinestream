@@ -3,8 +3,8 @@
 // Para pintar os corações sem consultar o banco a cada cartão, guardamos em
 // memória um conjunto com "tipo:id" de todos os favoritos (o "cache").
 // Por segurança, o banco só deixa cada pessoa ver e mexer nas próprias linhas (RLS).
-import { obterCliente, loginInvalido } from './conta.js';
-import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco, erroDeAutorizacao } from './favoritos.js';
+import { obterCliente, loginInvalido } from './conta.js?v=202612010225';
+import { chaveFavorito, paraLinhaDoBanco, daLinhaDoBanco, erroDeAutorizacao, jaExistia } from './favoritos.js?v=202612010225';
 
 let chaves = new Set();
 let carregados = false;
@@ -54,7 +54,8 @@ export async function alternarFavorito(item) {
     return false;
   }
   const { error } = await supabase.from('favoritos').insert(linha);
-  verificar(error);
+  // "Já existe" (outra aba favoritou antes) também é sucesso para quem clicou.
+  if (!jaExistia(error)) verificar(error);
   chaves.add(chave);
   return true;
 }

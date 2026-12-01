@@ -3,15 +3,15 @@
 // - Filmes: o TMDB já responde numa busca só ("filmes com essa pessoa em streaming no BR").
 // - Séries: não existe essa busca pronta; conferimos as séries do ator uma a uma
 //   (no máximo 5 ao mesmo tempo).
-import { detalhesPessoa, listarTitulos, provedoresTitulo } from './api.js';
-import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js';
-import { situacaoStreaming, emParalelo } from './favoritos.js';
-import { urlImagem } from './formatar.js';
-import { iniciais } from './creditos.js';
-import { seriesParaConferir, resumirBiografia } from './pessoa.js';
-import { normalizar } from './tipos.js';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js';
-import { iniciarPagina } from './pagina.js';
+import { detalhesPessoa, listarTitulos, provedoresTitulo } from './api.js?v=202612010225';
+import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js?v=202612010225';
+import { situacaoStreaming, emParalelo } from './favoritos.js?v=202612010225';
+import { urlImagem } from './formatar.js?v=202612010225';
+import { iniciais } from './creditos.js?v=202612010225';
+import { seriesParaConferir, resumirBiografia } from './pessoa.js?v=202612010225';
+import { normalizar } from './tipos.js?v=202612010225';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js?v=202612010225';
+import { iniciarPagina } from './pagina.js?v=202612010225';
 
 const alvo = document.getElementById('ator');
 document.body.append(criarRodape());

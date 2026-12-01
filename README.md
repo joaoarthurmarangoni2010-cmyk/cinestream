@@ -90,6 +90,11 @@ Quem já tem conta continua entrando.
 Com o Supabase configurado, abra `index.html` no VS Code e escolha **Open with Live Server**
 (`http://127.0.0.1:5500`). Você vai cair na tela de login.
 
+## Antes de publicar uma mudança
+
+Rode `npm run versao` e faça commit de tudo. O comando atualiza a marca `?v=...` nos endereços dos
+arquivos, para o navegador de quem já visitou o site baixar a versão nova inteira (sem misturar com a antiga).
+
 ## Testes
 
 As regras que não dependem da página nem do Supabase têm testes automáticos:

@@ -2,15 +2,15 @@
 // A página mostra filmes OU séries (?tipo=serie) e tem dois modos, decididos pela URL:
 //   - listagem: títulos em streaming, com filtros (?servicos=8&genero=28...)
 //   - busca:    resultados de uma busca por nome (?busca=matrix)
-import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js';
+import { listarTitulos, buscarTitulos, listarProvedores, listarGeneros } from './api.js?v=202612010225';
 import {
   ESTADO_PADRAO, lerEstado, estadoParaQuery, parametrosDiscover, manterServicos, manterGenero, hojeISO,
-} from './estado.js';
-import { urlImagem, semRepetidos } from './formatar.js';
+} from './estado.js?v=202612010225';
+import { urlImagem, semRepetidos } from './formatar.js?v=202612010225';
 import {
   criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes,
-} from './ui.js';
-import { iniciarPagina } from './pagina.js';
+} from './ui.js?v=202612010225';
+import { iniciarPagina } from './pagina.js?v=202612010225';
 
 const grade = document.getElementById('grade');
 const filtros = document.getElementById('filtros-dinamicos'); // serviços, gênero, ordem
@@ -153,6 +153,7 @@ function sincronizarControles() {
     botao.setAttribute('aria-pressed', String(botao.dataset.tipo === estado.tipo));
   }
   campoBusca.placeholder = TEXTOS[estado.tipo].placeholder;
+  campoBusca.setAttribute('aria-label', TEXTOS[estado.tipo].placeholder.replace('...', '')); // para leitores de tela
   campoBusca.value = estado.busca;
   infoBusca.hidden = !buscando;
   tituloBusca.textContent = `Resultados para "${estado.busca}"`;

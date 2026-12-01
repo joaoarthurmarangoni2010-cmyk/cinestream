@@ -4,14 +4,14 @@
 // 1) busca a lista (a mesma do catálogo, ordenada por popularidade) e mostra os 5;
 // 2) depois, para cada um, busca onde assistir e o trailer, e completa o cartão.
 // As duas fileiras carregam ao mesmo tempo, e uma falhar não atrapalha a outra.
-import { listarTitulos, destaqueTitulo } from './api.js';
-import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js';
-import { situacaoStreaming } from './favoritos.js';
-import { urlImagem } from './formatar.js';
-import { escolherTrailer } from './creditos.js';
-import { criarBotaoTrailer } from './trailer.js';
-import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js';
-import { iniciarPagina } from './pagina.js';
+import { listarTitulos, destaqueTitulo } from './api.js?v=202612010225';
+import { ESTADO_PADRAO, parametrosDiscover, hojeISO } from './estado.js?v=202612010225';
+import { situacaoStreaming } from './favoritos.js?v=202612010225';
+import { urlImagem } from './formatar.js?v=202612010225';
+import { escolherTrailer } from './creditos.js?v=202612010225';
+import { criarBotaoTrailer } from './trailer.js?v=202612010225';
+import { criarCartao, criarRodape, mostrarMensagem, mensagemDeErro, erroDeSessao, atualizarCoracoes } from './ui.js?v=202612010225';
+import { iniciarPagina } from './pagina.js?v=202612010225';
 
 const QUANTOS = 5;
 const FILEIRAS = {
